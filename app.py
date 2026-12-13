@@ -1,4 +1,4 @@
-﻿# VERSAO VISUAL DEFINITIVA - SED + UNICORNIO + ARCO-IRIS
+# VERSAO VISUAL DEFINITIVA - SED + UNICORNIO + ARCO-IRIS
 # ======================================================
 # IMPORTS PADRÃO
 # ======================================================
@@ -19,9 +19,7 @@ import io
 import re
 import json
 import zipfile
-import pytz
 import unicodedata
-import glob
 import shutil
 from pathlib import Path
 import streamlit.components.v1 as components
@@ -46,7 +44,7 @@ carregar_variaveis_ambiente()
 # ======================================================
 # CAMINHOS DO PROJETO
 # ======================================================
-# DATA_DIR precisa existir antes das paginas Prova Paulista, Mapao e Conselho.
+# DATA_DIR precisa existir antes da pagina Mapao.
 # No Streamlit Cloud, __file__ aponta para /mount/src/<repo>/app.py.
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -178,57 +176,31 @@ if ACCESS_CONTEXT.role != "local" and st.user.is_logged_in:
 # ======================================================
 st.markdown("""
 <style>
-/* ============================================ */
-/* ========== GOOGLE FONTS IMPORT ========== */
-/* ============================================ */
 @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap');
-
-/* ============================================ */
-/* ========== RESET GLOBAL ========== */
-/* ============================================ */
 *, *::before, *::after {
     box-sizing: border-box;
 }
-
 html, body, [class*="css"] {
     font-family: 'Inter', 'Segoe UI', sans-serif !important;
 }
-
 h1, h2, h3, h4, h5, h6 {
     font-family: 'Nunito', sans-serif !important;
 }
-
-/* ============================================ */
-/* ========== VARIÁVEIS DE DESIGN ========== */
-/* ============================================ */
 :root {
-    /* Cores primárias — azul educacional */
     --primary:        #d946ef;
     --primary-light:  #f472b6;
     --primary-xlight: #fdf2ff;
     --primary-dark:   #a21caf;
-
-    /* Acento verde sucesso */
     --success:        #10b981;
     --success-light:  #d1fae5;
-
-    /* Acento âmbar aviso */
     --warning:        #f59e0b;
     --warning-light:  #fef9c3;
-
-    /* Vermelho perigo */
     --danger:         #f43f5e;
     --danger-light:   #ffe4e6;
-
-    /* Info ciano */
     --info:           #06b6d4;
     --info-light:     #cffafe;
-
-    /* Roxo destaque */
     --purple:         #8b5cf6;
     --purple-light:   #ede9fe;
-
-    /* Neutros */
     --dark:           #2b2140;
     --dark-mid:       #3f2d63;
     --gray-dark:      #54467a;
@@ -238,8 +210,6 @@ h1, h2, h3, h4, h5, h6 {
     --border-light:   #f8ecff;
     --bg:             #fff8ff;
     --white:          #ffffff;
-
-    /* Gradientes */
     --grad-primary:   linear-gradient(120deg, #ff7fd1 0%, #ffd67f 23%, #97f7f0 46%, #9cc7ff 70%, #d8a0ff 100%);
     --grad-teal:      linear-gradient(135deg, #38bdf8 0%, #22d3ee 100%);
     --grad-emerald:   linear-gradient(135deg, #34d399 0%, #10b981 100%);
@@ -248,8 +218,6 @@ h1, h2, h3, h4, h5, h6 {
     --grad-purple:    linear-gradient(135deg, #a78bfa 0%, #d946ef 100%);
     --grad-school:    linear-gradient(120deg, #ff95d6 0%, #ffd67f 28%, #9ce7ff 55%, #b39bff 82%, #ff9ee2 100%);
     --grad-warm:      linear-gradient(120deg, #fdba74 0%, #fda4af 50%, #f9a8d4 100%);
-
-    /* Sombras */
     --shadow-xs:  0 1px 2px rgba(15,23,42,0.06);
     --shadow-sm:  0 2px 4px rgba(15,23,42,0.08);
     --shadow-md:  0 4px 12px rgba(15,23,42,0.10);
@@ -258,8 +226,6 @@ h1, h2, h3, h4, h5, h6 {
     --shadow-2xl: 0 24px 64px rgba(15,23,42,0.18);
     --shadow-blue: 0 8px 24px rgba(168,85,247,0.30);
     --shadow-green: 0 8px 24px rgba(45,212,191,0.28);
-
-    /* Raios */
     --r-xs:  4px;
     --r-sm:  8px;
     --r-md:  12px;
@@ -269,10 +235,6 @@ h1, h2, h3, h4, h5, h6 {
     --r-3xl: 32px;
     --r-full: 9999px;
 }
-
-/* ============================================ */
-/* ========== ANIMAÇÕES ========== */
-/* ============================================ */
 @keyframes fadeInUp {
     from { opacity: 0; transform: translateY(16px); }
     to   { opacity: 1; transform: translateY(0); }
@@ -297,22 +259,13 @@ h1, h2, h3, h4, h5, h6 {
     0%, 100% { transform: translateY(0); }
     50%       { transform: translateY(-6px); }
 }
-
 .animate-fade-in   { animation: fadeInUp 0.5s cubic-bezier(.16,1,.3,1) both; }
 .animate-slide-in  { animation: fadeInLeft 0.4s cubic-bezier(.16,1,.3,1) both; }
 .animate-scale-in  { animation: scaleIn 0.35s cubic-bezier(.16,1,.3,1) both; }
-
-/* ============================================ */
-/* ========== SCROLLBAR PERSONALIZADA ========== */
-/* ============================================ */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--border-light); border-radius: var(--r-full); }
 ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, var(--primary-light), var(--purple)); border-radius: var(--r-full); }
 ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
-
-/* ============================================ */
-/* ========== LAYOUT PRINCIPAL ========== */
-/* ============================================ */
 .stApp {
     background:
         radial-gradient(circle at 8% 6%, rgba(244,114,182,0.28), transparent 34%),
@@ -321,11 +274,9 @@ h1, h2, h3, h4, h5, h6 {
         linear-gradient(135deg, #fff7fb 0%, #fffaf0 26%, #f3fcff 50%, #f6f2ff 76%, #fff8fd 100%) !important;
     color: var(--dark) !important;
 }
-
 [data-testid="stAppViewContainer"] {
     background: transparent !important;
 }
-
 .main .block-container {
     max-width: 1480px !important;
     padding-top: 1.4rem !important;
@@ -333,24 +284,17 @@ h1, h2, h3, h4, h5, h6 {
     padding-right: 2rem !important;
     padding-bottom: 3rem !important;
 }
-
 footer { visibility: hidden; }
 #MainMenu { visibility: hidden; }
-
-/* ============================================ */
-/* ========== SIDEBAR SIMPLES ========== */
-/* ============================================ */
 section[data-testid="stSidebar"] {
     background: #f8fbff !important;
     border-right: 1px solid #e2e8f0 !important;
     min-width: 300px !important;
     max-width: 300px !important;
 }
-
 section[data-testid="stSidebar"] > div:first-child {
     padding: 0.75rem !important;
 }
-
 section[data-testid="stSidebar"] p,
 section[data-testid="stSidebar"] span,
 section[data-testid="stSidebar"] h1,
@@ -358,11 +302,9 @@ section[data-testid="stSidebar"] h2,
 section[data-testid="stSidebar"] h3 {
     color: #334155 !important;
 }
-
 section[data-testid="stSidebar"] div[data-testid="stButton"] {
     margin: 0.2rem 0 !important;
 }
-
 section[data-testid="stSidebar"] div[data-testid="stButton"] > button {
     background: #ffffff !important;
     border: 1px solid #d9e2f0 !important;
@@ -372,22 +314,16 @@ section[data-testid="stSidebar"] div[data-testid="stButton"] > button {
     text-align: left !important;
     box-shadow: none !important;
 }
-
 section[data-testid="stSidebar"] div[data-testid="stButton"] > button:hover {
     border-color: #93c5fd !important;
     background: #f8fbff !important;
 }
-
 section[data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="primary"] {
     background: #e0ecff !important;
     border-color: #60a5fa !important;
     color: #1e3a8a !important;
     font-weight: 700 !important;
 }
-
-/* ============================================ */
-/* ========== TIPOGRAFIA ========== */
-/* ============================================ */
 h1, h2, h3, h4, h5, h6 {
     font-family: 'Nunito', sans-serif !important;
     font-weight: 700 !important;
@@ -397,12 +333,10 @@ h1, h2, h3, h4, h5, h6 {
     white-space: normal !important;
     word-break: break-word !important;
 }
-
 h1 { font-size: 1.9rem !important; }
 h2 { font-size: 1.55rem !important; }
 h3 { font-size: 1.25rem !important; }
 h4 { font-size: 1.05rem !important; }
-
 p, span, div, label, li {
     white-space: normal !important;
     word-wrap: break-word !important;
@@ -410,21 +344,15 @@ p, span, div, label, li {
     overflow-wrap: break-word !important;
     line-height: 1.6 !important;
 }
-
 button {
     white-space: normal !important;
 }
-
 [data-testid="stFileUploaderDropzone"] * {
     white-space: nowrap !important;
 }
 [data-testid="stSidebar"] button {
     white-space: normal !important;
 }
-
-/* ============================================ */
-/* ========== HEADER DA ESCOLA ========== */
-/* ============================================ */
 .main-header {
     background:
         radial-gradient(circle at top right, rgba(255,255,255,0.7), transparent 36%),
@@ -440,7 +368,6 @@ button {
     overflow: hidden;
     animation: fadeInUp 0.6s cubic-bezier(.16,1,.3,1) both;
 }
-
 .main-header::before {
     content: '';
     position: absolute;
@@ -452,7 +379,6 @@ button {
     border-radius: 50%;
     pointer-events: none;
 }
-
 .main-header::after {
     content: '';
     position: absolute;
@@ -464,8 +390,6 @@ button {
     border-radius: 50%;
     pointer-events: none;
 }
-
-/* Pattern decorativo */
 .main-header .pattern {
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
@@ -475,15 +399,12 @@ button {
     background-size: 46px 46px;
     pointer-events: none;
 }
-
 .school-header-inner {
     position: relative;
     z-index: 1;
     max-width: 940px;
     margin: 0 auto;
 }
-
-
 .school-name {
     font-family: 'Nunito', sans-serif !important;
     font-size: clamp(1.8rem, 2.6vw, 2.45rem);
@@ -495,7 +416,6 @@ button {
     text-shadow: 0 1px 0 rgba(255,255,255,0.7);
     white-space: normal !important;
 }
-
 .school-subtitle {
     font-size: 0.98rem;
     font-weight: 700;
@@ -505,14 +425,12 @@ button {
     text-transform: uppercase;
     color: #6d28d9;
 }
-
 .school-info-chips {
     display: flex;
     justify-content: center;
     gap: 0.7rem;
     flex-wrap: wrap;
 }
-
 .school-chip {
     display: inline-flex;
     align-items: center;
@@ -527,15 +445,10 @@ button {
     color: #3f2d77;
     white-space: normal;
 }
-
 .school-chip-address {
     width: min(100%, 820px);
     justify-content: center;
 }
-
-/* ============================================ */
-/* ========== CARDS DE MÉTRICAS ========== */
-/* ============================================ */
 .metric-card {
     border-radius: 26px;
     padding: 1.2rem 1.05rem 1rem 1.05rem;
@@ -553,7 +466,6 @@ button {
     backdrop-filter: blur(10px);
     box-shadow: 0 16px 30px rgba(15,23,42,0.10);
 }
-
 .metric-card::before {
     content: '';
     position: absolute;
@@ -562,13 +474,11 @@ button {
     background: rgba(255,255,255,0.12);
     border-radius: 50%;
 }
-
 .metric-card:hover {
     transform: translateY(-7px) scale(1.01);
     filter: brightness(1.05);
     box-shadow: 0 22px 40px rgba(15,23,42,0.20) !important;
 }
-
 .metric-icon {
     font-size: 1.55rem;
     margin-bottom: 0.75rem;
@@ -583,7 +493,6 @@ button {
     position: relative;
     z-index: 1;
 }
-
 .metric-value {
     font-family: 'Nunito', sans-serif !important;
     font-size: 2.6rem;
@@ -593,7 +502,6 @@ button {
     z-index: 1;
     text-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
-
 .metric-label {
     font-size: 0.78rem;
     font-weight: 700;
@@ -605,7 +513,6 @@ button {
     z-index: 1;
     white-space: normal !important;
 }
-
 .metric-sub {
     font-size: 0.75rem;
     margin-top: 0.35rem;
@@ -613,7 +520,6 @@ button {
     position: relative;
     z-index: 1;
 }
-
 .dashboard-stat-card {
     border-radius: 18px !important;
     padding: 1.15rem 1rem !important;
@@ -632,7 +538,6 @@ button {
     position: relative !important;
     overflow: hidden !important;
 }
-
 .dashboard-stat-card::after {
     content: "" !important;
     position: absolute !important;
@@ -642,7 +547,6 @@ button {
     border-radius: 999px !important;
     background: rgba(255,255,255,0.16) !important;
 }
-
 .dashboard-stat-card * {
     color: #ffffff !important;
     -webkit-text-fill-color: #ffffff !important;
@@ -651,7 +555,6 @@ button {
     position: relative !important;
     z-index: 1 !important;
 }
-
 .dashboard-stat-icon {
     font-size: 1.45rem !important;
     width: 46px !important;
@@ -663,14 +566,12 @@ button {
     border: 1px solid rgba(255,255,255,0.26) !important;
     margin-bottom: 0.75rem !important;
 }
-
 .dashboard-stat-value {
     font-family: 'Nunito', sans-serif !important;
     font-size: 2.35rem !important;
     font-weight: 950 !important;
     line-height: 1 !important;
 }
-
 .dashboard-stat-label {
     margin-top: 0.55rem !important;
     font-size: 0.75rem !important;
@@ -678,17 +579,12 @@ button {
     text-transform: uppercase !important;
     letter-spacing: 0 !important;
 }
-
 .dashboard-stat-sub {
     margin-top: 0.35rem !important;
     font-size: 0.72rem !important;
     font-weight: 750 !important;
     opacity: 0.92 !important;
 }
-
-/* ============================================ */
-/* ========== CARDS GENÉRICOS ========== */
-/* ============================================ */
 .card {
     background: linear-gradient(180deg, rgba(255,255,255,0.98) 0%, rgba(248,250,252,0.98) 100%);
     padding: 1.5rem;
@@ -701,7 +597,6 @@ button {
     overflow: hidden;
     color: var(--dark);
 }
-
 .card::before {
     content: '';
     position: absolute;
@@ -713,17 +608,14 @@ button {
     opacity: 0;
     transition: opacity 0.3s;
 }
-
 .card:hover {
     box-shadow: 0 18px 38px rgba(37,99,235,0.12);
     transform: translateY(-3px);
     border-color: rgba(96,165,250,0.48);
 }
-
 .card:hover::before {
     opacity: 1;
 }
-
 .card-title {
     font-family: 'Nunito', sans-serif !important;
     font-weight: 700;
@@ -735,7 +627,6 @@ button {
     gap: 0.5rem;
     white-space: normal !important;
 }
-
 .card b,
 .card span,
 .card div,
@@ -743,7 +634,6 @@ button {
     color: var(--dark) !important;
     -webkit-text-fill-color: var(--dark) !important;
 }
-
 .card-value {
     font-family: 'Nunito', sans-serif !important;
     font-size: 2rem;
@@ -754,10 +644,6 @@ button {
     background-clip: text;
     line-height: 1.2;
 }
-
-/* ============================================ */
-/* ========== BADGES ========== */
-/* ============================================ */
 .badge {
     display: inline-flex;
     align-items: center;
@@ -770,7 +656,6 @@ button {
     letter-spacing: 0.06em;
     white-space: nowrap;
 }
-
 .badge-primary   { background: var(--primary-xlight); color: var(--primary-dark); border: 1.5px solid #bfdbfe; }
 .badge-success   { background: var(--success-light); color: #065f46; border: 1.5px solid #a7f3d0; }
 .badge-warning   { background: var(--warning-light); color: #92400e; border: 1.5px solid #fde68a; }
@@ -778,8 +663,6 @@ button {
 .badge-info      { background: var(--info-light); color: #0c4a6e; border: 1.5px solid #7dd3fc; }
 .badge-purple    { background: var(--purple-light); color: #4c1d95; border: 1.5px solid #c4b5fd; }
 .badge-dark      { background: var(--grad-primary); color: white; border: none; }
-
-/* Gravidade badges grandes */
 .badge-gravidade {
     display: inline-flex;
     align-items: center;
@@ -791,10 +674,6 @@ button {
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
-
-/* ============================================ */
-/* ========== CAIXAS DE MENSAGEM ========== */
-/* ============================================ */
 .success-box {
     background: linear-gradient(135deg, #f0fdf4, #dcfce7);
     border: 1.5px solid #86efac;
@@ -807,7 +686,6 @@ button {
     box-shadow: var(--shadow-sm);
     animation: fadeInUp 0.35s ease both;
 }
-
 .warning-box {
     background: linear-gradient(135deg, #fffbeb, #fef9c3);
     border: 1.5px solid #fde047;
@@ -820,7 +698,6 @@ button {
     box-shadow: var(--shadow-sm);
     animation: fadeInUp 0.35s ease both;
 }
-
 .error-box {
     background: linear-gradient(135deg, #fff1f2, #fee2e2);
     border: 1.5px solid #fca5a5;
@@ -833,7 +710,6 @@ button {
     box-shadow: var(--shadow-sm);
     animation: fadeInUp 0.35s ease both;
 }
-
 .info-box {
     background: linear-gradient(135deg, #eff6ff, #dbeafe);
     border: 1.5px solid #93c5fd;
@@ -846,7 +722,6 @@ button {
     box-shadow: var(--shadow-sm);
     animation: fadeInUp 0.35s ease both;
 }
-
 .stAlert {
     border-radius: var(--r-lg) !important;
     border-left-width: 4px !important;
@@ -854,10 +729,6 @@ button {
     animation: fadeInUp 0.3s ease both !important;
     white-space: normal !important;
 }
-
-/* ============================================ */
-/* ========== PROTOCOLO INFO BOX ========== */
-/* ============================================ */
 .protocolo-info {
     background: linear-gradient(135deg, #f0f4ff, #e8f0fe);
     border: 1.5px solid #c7d7fd;
@@ -870,14 +741,9 @@ button {
     font-size: 0.95rem;
     line-height: 1.7;
 }
-
 .protocolo-info b {
     color: var(--primary-dark);
 }
-
-/* ============================================ */
-/* ========== BOTÕES PREMIUM ========== */
-/* ============================================ */
 .stButton > button {
     border-radius: var(--r-lg) !important;
     font-family: 'Inter', sans-serif !important;
@@ -892,7 +758,6 @@ button {
     position: relative;
     overflow: hidden;
 }
-
 .stButton > button::after {
     content: '';
     position: absolute;
@@ -900,34 +765,28 @@ button {
     background: rgba(255,255,255,0);
     transition: background 0.2s;
 }
-
 .stButton > button:hover::after {
     background: rgba(255,255,255,0.12);
 }
-
 .stButton > button[kind="primary"] {
     background: var(--grad-primary) !important;
     color: white !important;
     box-shadow: 0 4px 12px rgba(37,99,235,0.3) !important;
 }
-
 .stButton > button[kind="primary"]:hover {
     box-shadow: 0 8px 20px rgba(37,99,235,0.4) !important;
     transform: translateY(-2px) !important;
 }
-
 .stButton > button[kind="primary"]:active {
     transform: translateY(0) !important;
     box-shadow: 0 2px 8px rgba(37,99,235,0.3) !important;
 }
-
 .stButton > button[kind="secondary"] {
     background: var(--white) !important;
     color: var(--gray-dark) !important;
     border: 1.5px solid var(--border) !important;
     box-shadow: var(--shadow-xs) !important;
 }
-
 .stButton > button[kind="secondary"]:hover {
     background: var(--primary-xlight) !important;
     border-color: var(--primary-light) !important;
@@ -935,10 +794,6 @@ button {
     transform: translateY(-1px) !important;
     box-shadow: var(--shadow-sm) !important;
 }
-
-/* ============================================ */
-/* ========== INPUTS MODERNOS ========== */
-/* ============================================ */
 .stTextInput > div > div > input,
 .stTextArea > div > div > textarea {
     border-radius: 18px !important;
@@ -951,20 +806,16 @@ button {
     padding: 0.72rem 0.95rem !important;
     box-shadow: 0 10px 22px rgba(15,23,42,0.05) !important;
 }
-
 .stTextInput > div > div > input:focus,
 .stTextArea > div > div > textarea:focus {
     border-color: var(--primary) !important;
     box-shadow: 0 0 0 3px rgba(37,99,235,0.12) !important;
     outline: none !important;
 }
-
 .stTextArea textarea {
     min-height: 110px !important;
     line-height: 1.6 !important;
 }
-
-/* Menu suspenso novo (do zero, simples e estável) */
 [data-baseweb="select"] > div:first-child {
     border-radius: 12px !important;
     border: 1px solid #d9e2f0 !important;
@@ -972,12 +823,10 @@ button {
     min-height: 44px !important;
     box-shadow: none !important;
 }
-
 [data-baseweb="select"] > div:first-child:focus-within {
     border-color: #3b82f6 !important;
     box-shadow: 0 0 0 2px rgba(59,130,246,0.14) !important;
 }
-
 [data-baseweb="select"] [role="combobox"],
 [data-baseweb="select"] input,
 [data-baseweb="select"] [aria-live],
@@ -986,20 +835,16 @@ button {
     -webkit-text-fill-color: #0f172a !important;
     opacity: 1 !important;
 }
-
 [data-baseweb="menu"],
 [role="listbox"] {
     background: #ffffff !important;
     border: 1px solid #d9e2f0 !important;
     border-radius: 10px !important;
 }
-
 [role="option"] {
     color: #0f172a !important;
     -webkit-text-fill-color: #0f172a !important;
 }
-
-/* Ocultar indicador "Running..." / modo de espera do Streamlit */
 [data-testid="stStatusWidget"],
 [data-testid="stStatusWidget"] *,
 .stStatusWidget,
@@ -1011,16 +856,12 @@ div[class*="statusWidget"] {
     opacity: 0 !important;
     pointer-events: none !important;
 }
-
-/* Também oculta o spinner global de topo da página */
 div[data-testid="stToolbar"] [data-testid="stStatusWidget"],
 .st-emotion-cache-ue6h4q,
 [class*="AppRunningIcon"],
 [class*="appRunningIcon"] {
     display: none !important;
 }
-
-/* Labels */
 .stTextInput label,
 .stTextArea label,
 .stSelectbox label,
@@ -1038,10 +879,6 @@ div[data-testid="stToolbar"] [data-testid="stStatusWidget"],
     letter-spacing: 0.05em !important;
     margin-bottom: 0.25rem !important;
 }
-
-/* ============================================ */
-/* ========== TABS ========== */
-/* ============================================ */
 .stTabs [data-baseweb="tab-list"] {
     gap: 0.35rem;
     background: var(--border-light);
@@ -1050,7 +887,6 @@ div[data-testid="stToolbar"] [data-testid="stStatusWidget"],
     border: 1.5px solid var(--border);
     flex-wrap: wrap;
 }
-
 .stTabs [data-baseweb="tab"] {
     border-radius: var(--r-lg) !important;
     padding: 0.55rem 1.1rem !important;
@@ -1063,12 +899,10 @@ div[data-testid="stToolbar"] [data-testid="stStatusWidget"],
     background: transparent !important;
     white-space: nowrap !important;
 }
-
 .stTabs [data-baseweb="tab"]:hover {
     background: var(--white) !important;
     color: var(--primary) !important;
 }
-
 .stTabs [aria-selected="true"] {
     background: var(--white) !important;
     color: var(--primary-dark) !important;
@@ -1076,17 +910,12 @@ div[data-testid="stToolbar"] [data-testid="stStatusWidget"],
     box-shadow: var(--shadow-md) !important;
     border-bottom: 2px solid var(--primary) !important;
 }
-
-/* ============================================ */
-/* ========== DATAFRAME PREMIUM ========== */
-/* ============================================ */
 [data-testid="stDataFrame"] {
     border-radius: var(--r-xl) !important;
     overflow: hidden !important;
     border: 1.5px solid var(--border) !important;
     box-shadow: var(--shadow-md) !important;
 }
-
 [data-testid="stDataFrame"] th {
     background: linear-gradient(135deg, #1d4ed8, #2563eb) !important;
     color: white !important;
@@ -1098,7 +927,6 @@ div[data-testid="stToolbar"] [data-testid="stStatusWidget"],
     padding: 0.7rem 1rem !important;
     white-space: nowrap !important;
 }
-
 [data-testid="stDataFrame"] td {
     padding: 0.55rem 1rem !important;
     border-bottom: 1px solid var(--border-light) !important;
@@ -1106,19 +934,13 @@ div[data-testid="stToolbar"] [data-testid="stStatusWidget"],
     color: var(--gray-dark) !important;
     white-space: normal !important;
 }
-
 [data-testid="stDataFrame"] tr:nth-child(even) td {
     background: #fafbff !important;
 }
-
 [data-testid="stDataFrame"] tr:hover td {
     background: var(--primary-xlight) !important;
     color: var(--primary-dark) !important;
 }
-
-/* ============================================ */
-/* ========== EXPANDER ========== */
-/* ============================================ */
 div[data-testid="stExpander"] {
     border-radius: var(--r-xl) !important;
     border: 1.5px solid var(--border) !important;
@@ -1128,12 +950,10 @@ div[data-testid="stExpander"] {
     transition: all 0.25s ease !important;
     overflow: hidden;
 }
-
 div[data-testid="stExpander"]:hover {
     box-shadow: var(--shadow-md) !important;
     border-color: #93c5fd !important;
 }
-
 .streamlit-expanderHeader {
     border-radius: var(--r-xl) !important;
     background: linear-gradient(135deg, #fafbff, var(--white)) !important;
@@ -1142,15 +962,10 @@ div[data-testid="stExpander"]:hover {
     color: var(--dark-mid) !important;
     padding: 0.8rem 1.25rem !important;
 }
-
 .streamlit-expanderHeader:hover {
     background: var(--primary-xlight) !important;
     color: var(--primary-dark) !important;
 }
-
-/* ============================================ */
-/* ========== FORMULÁRIOS ========== */
-/* ============================================ */
 div[data-testid="stForm"] {
     background: linear-gradient(135deg, #fafbff, var(--white)) !important;
     border-radius: var(--r-2xl) !important;
@@ -1160,15 +975,10 @@ div[data-testid="stForm"] {
     margin: 1.25rem 0 !important;
     transition: all 0.25s !important;
 }
-
 div[data-testid="stForm"]:hover {
     border-color: #93c5fd !important;
     box-shadow: var(--shadow-blue) !important;
 }
-
-/* ============================================ */
-/* ========== MÉTRICAS STREAMLIT ========== */
-/* ============================================ */
 [data-testid="metric-container"] {
     background: var(--white);
     border: 1.5px solid var(--border);
@@ -1177,13 +987,11 @@ div[data-testid="stForm"]:hover {
     box-shadow: var(--shadow-sm);
     transition: all 0.25s;
 }
-
 [data-testid="metric-container"]:hover {
     box-shadow: var(--shadow-md);
     border-color: #93c5fd;
     transform: translateY(-2px);
 }
-
 [data-testid="metric-container"] [data-testid="stMetricLabel"] label {
     font-size: 0.78rem !important;
     font-weight: 700 !important;
@@ -1192,17 +1000,12 @@ div[data-testid="stForm"]:hover {
     color: var(--gray) !important;
     white-space: normal !important;
 }
-
 [data-testid="metric-container"] [data-testid="stMetricValue"] {
     font-family: 'Nunito', sans-serif !important;
     font-size: 1.9rem !important;
     font-weight: 800 !important;
     color: var(--dark) !important;
 }
-
-/* ============================================ */
-/* ========== PROGRESS BAR ========== */
-/* ============================================ */
 .stProgress > div > div > div {
     background: var(--grad-primary) !important;
     border-radius: var(--r-full) !important;
@@ -1211,10 +1014,6 @@ div[data-testid="stForm"]:hover {
     background: var(--border-light) !important;
     border-radius: var(--r-full) !important;
 }
-
-/* ============================================ */
-/* ========== SECTION TITLES ========== */
-/* ============================================ */
 .section-title {
     display: flex;
     align-items: center;
@@ -1224,7 +1023,6 @@ div[data-testid="stForm"]:hover {
     border-bottom: 2px solid var(--border);
     position: relative;
 }
-
 .section-title::after {
     content: '';
     position: absolute;
@@ -1235,16 +1033,11 @@ div[data-testid="stForm"]:hover {
     background: var(--grad-primary);
     border-radius: var(--r-full);
 }
-
 .section-title h3 {
     margin: 0 !important;
     font-size: 1.1rem !important;
     color: var(--dark-mid) !important;
 }
-
-/* ============================================ */
-/* ========== MAPA DA SALA ========== */
-/* ============================================ */
 .sala-grid {
     display: flex;
     flex-direction: column;
@@ -1256,13 +1049,11 @@ div[data-testid="stForm"]:hover {
     border: 1.5px solid var(--border);
     box-shadow: var(--shadow-md);
 }
-
 .fileira-row {
     display: flex;
     gap: 10px;
     justify-content: center;
 }
-
 .assento-card {
     width: 74px;
     height: 52px;
@@ -1282,20 +1073,17 @@ div[data-testid="stForm"]:hover {
     cursor: default;
     box-shadow: var(--shadow-xs);
 }
-
 .assento-card.ocupado {
     background: var(--grad-primary);
     color: white;
     border-color: var(--primary);
     box-shadow: 0 4px 8px rgba(37,99,235,0.25);
 }
-
 .assento-card.vazio {
     background: var(--white);
     color: var(--gray-light);
     border-style: dashed;
 }
-
 .lousa {
     width: 100%;
     max-width: 320px;
@@ -1313,20 +1101,12 @@ div[data-testid="stForm"]:hover {
     margin: 12px auto;
     box-shadow: var(--shadow-md);
 }
-
-/* ============================================ */
-/* ========== GLASS EFFECT ========== */
-/* ============================================ */
 .glass-effect {
     background: rgba(255,255,255,0.75);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1.5px solid rgba(255,255,255,0.4);
 }
-
-/* ============================================ */
-/* ========== GRADIENT TEXT ========== */
-/* ============================================ */
 .gradient-text {
     background: var(--grad-primary);
     -webkit-background-clip: text;
@@ -1335,7 +1115,6 @@ div[data-testid="stForm"]:hover {
     font-family: 'Nunito', sans-serif !important;
     font-weight: 900;
 }
-
 .gradient-text-warm {
     background: var(--grad-warm);
     -webkit-background-clip: text;
@@ -1344,10 +1123,6 @@ div[data-testid="stForm"]:hover {
     font-family: 'Nunito', sans-serif !important;
     font-weight: 900;
 }
-
-/* ============================================ */
-/* ========== QUICK ACTION CARDS ========== */
-/* ============================================ */
 .quick-action-card {
     background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(248,250,252,0.98));
     border: 1px solid rgba(148,163,184,0.20);
@@ -1358,22 +1133,16 @@ div[data-testid="stForm"]:hover {
     box-shadow: 0 12px 28px rgba(15,23,42,0.08);
     cursor: pointer;
 }
-
 .quick-action-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 18px 36px rgba(37,99,235,0.14);
     border-color: rgba(96,165,250,0.55);
 }
-
 .quick-action-icon {
     font-size: 2rem;
     margin-bottom: 0.5rem;
     display: block;
 }
-
-/* ============================================ */
-/* ========== PAGE BANNER ========== */
-/* ============================================ */
 .page-banner {
     position: relative;
     overflow: hidden;
@@ -1384,7 +1153,6 @@ div[data-testid="stForm"]:hover {
     border: 1px solid rgba(148,163,184,0.20);
     box-shadow: 0 16px 34px rgba(15,23,42,0.08);
 }
-
 .page-banner::before {
     content: '';
     position: absolute;
@@ -1392,7 +1160,6 @@ div[data-testid="stForm"]:hover {
     width: 6px;
     background: var(--banner-accent, #2563eb);
 }
-
 .page-banner::after {
     content: '';
     position: absolute;
@@ -1403,7 +1170,6 @@ div[data-testid="stForm"]:hover {
     border-radius: 999px;
     background: radial-gradient(circle, rgba(37,99,235,0.10), transparent 70%);
 }
-
 .page-banner-content {
     position: relative;
     z-index: 1;
@@ -1411,7 +1177,6 @@ div[data-testid="stForm"]:hover {
     align-items: center;
     gap: 1rem;
 }
-
 .page-banner-icon {
     width: 58px;
     height: 58px;
@@ -1425,11 +1190,9 @@ div[data-testid="stForm"]:hover {
     box-shadow: 0 12px 24px rgba(15,23,42,0.14);
     flex-shrink: 0;
 }
-
 .page-banner-copy {
     min-width: 0;
 }
-
 .page-banner-kicker {
     color: var(--banner-accent, #2563eb);
     font-size: 0.74rem;
@@ -1437,7 +1200,6 @@ div[data-testid="stForm"]:hover {
     letter-spacing: 0.12em;
     text-transform: uppercase;
 }
-
 .page-banner-title {
     font-family: 'Nunito', sans-serif !important;
     color: var(--dark);
@@ -1446,23 +1208,17 @@ div[data-testid="stForm"]:hover {
     line-height: 1.15;
     margin: 0.18rem 0 0.2rem 0;
 }
-
 .page-banner-subtitle {
     color: var(--gray);
     font-size: 0.95rem;
     margin: 0;
 }
-
-/* ============================================ */
-/* ========== SECTION HEADERS ========== */
-/* ============================================ */
 .section-header {
     display: flex;
     align-items: center;
     gap: 0.75rem;
     margin: 0.4rem 0 0.95rem 0;
 }
-
 .section-header-bar {
     width: 5px;
     height: 24px;
@@ -1470,11 +1226,9 @@ div[data-testid="stForm"]:hover {
     background: var(--section-accent, linear-gradient(180deg,#2563eb,#0891b2));
     flex-shrink: 0;
 }
-
 .section-header-copy {
     min-width: 0;
 }
-
 .section-header-title {
     margin: 0;
     font-family: 'Nunito', sans-serif;
@@ -1483,16 +1237,11 @@ div[data-testid="stForm"]:hover {
     color: #0f172a;
     line-height: 1.15;
 }
-
 .section-header-subtitle {
     margin: 0.15rem 0 0 0;
     color: #64748b;
     font-size: 0.84rem;
 }
-
-/* ============================================ */
-/* ========== DASHBOARD PANORAMA ========== */
-/* ============================================ */
 .dashboard-panorama {
     overflow: hidden;
     border-radius: 8px;
@@ -1501,7 +1250,6 @@ div[data-testid="stForm"]:hover {
     box-shadow: 0 10px 24px rgba(37,99,235,0.08);
     margin: 1.1rem 0 1.25rem;
 }
-
 .dashboard-panorama-bar {
     display: flex;
     align-items: center;
@@ -1511,14 +1259,12 @@ div[data-testid="stForm"]:hover {
     color: #ffffff;
     padding: 0.75rem 1rem;
 }
-
 .dashboard-panorama-title {
     margin: 0;
     font-size: 0.98rem;
     font-weight: 850;
     color: #ffffff;
 }
-
 .dashboard-panorama-date {
     flex: 0 0 auto;
     padding: 0.32rem 0.7rem;
@@ -1529,12 +1275,10 @@ div[data-testid="stForm"]:hover {
     font-weight: 800;
     font-size: 0.78rem;
 }
-
 .dashboard-panorama-body {
     padding: 1rem;
     background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
 }
-
 .dashboard-panorama-text {
     margin: 0;
     color: #334155;
@@ -1542,14 +1286,12 @@ div[data-testid="stForm"]:hover {
     line-height: 1.55;
     max-width: 100%;
 }
-
 .dashboard-panorama-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
     margin-top: 0.95rem;
 }
-
 .dashboard-panorama-mini {
     min-width: 0;
     border-radius: 8px;
@@ -1557,7 +1299,6 @@ div[data-testid="stForm"]:hover {
     background: #f8fbff;
     padding: 0.72rem 0.8rem;
 }
-
 .dashboard-panorama-mini-label {
     margin: 0 0 0.2rem;
     color: #64748b;
@@ -1566,7 +1307,6 @@ div[data-testid="stForm"]:hover {
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
-
 .dashboard-panorama-mini-value {
     margin: 0;
     color: #0f172a;
@@ -1575,7 +1315,6 @@ div[data-testid="stForm"]:hover {
     font-weight: 850;
     overflow-wrap: anywhere;
 }
-
 .sed-dashboard-header {
     background: #ffffff;
     border: 1px solid #d7e3f0;
@@ -1584,7 +1323,6 @@ div[data-testid="stForm"]:hover {
     margin: 0 0 1rem;
     overflow: hidden;
 }
-
 .sed-dashboard-top {
     display: flex;
     align-items: center;
@@ -1592,14 +1330,12 @@ div[data-testid="stForm"]:hover {
     gap: 1rem;
     padding: 1rem 1.1rem 0.85rem;
 }
-
 .sed-dashboard-brand {
     display: flex;
     align-items: center;
     gap: 0.85rem;
     min-width: 0;
 }
-
 .sed-dashboard-mark {
     width: 44px;
     height: 44px;
@@ -1612,7 +1348,6 @@ div[data-testid="stForm"]:hover {
     font-weight: 900;
     box-shadow: 0 6px 16px rgba(47,157,221,0.25);
 }
-
 .sed-dashboard-kicker {
     margin: 0;
     color: #7a8794;
@@ -1620,7 +1355,6 @@ div[data-testid="stForm"]:hover {
     font-weight: 800;
     text-transform: uppercase;
 }
-
 .sed-dashboard-title {
     margin: 0.12rem 0 0;
     color: #2f9ddd;
@@ -1628,7 +1362,6 @@ div[data-testid="stForm"]:hover {
     line-height: 1;
     font-weight: 900;
 }
-
 .sed-dashboard-user {
     text-align: right;
     color: #64748b;
@@ -1636,11 +1369,9 @@ div[data-testid="stForm"]:hover {
     line-height: 1.45;
     font-weight: 650;
 }
-
 .sed-dashboard-user b {
     color: #2f80d9;
 }
-
 .sed-dashboard-strip {
     display: flex;
     flex-wrap: wrap;
@@ -1648,7 +1379,6 @@ div[data-testid="stForm"]:hover {
     justify-content: flex-end;
     padding: 0 1.1rem 1rem;
 }
-
 .sed-dashboard-pill {
     background: #3f98d4;
     color: #ffffff;
@@ -1657,7 +1387,6 @@ div[data-testid="stForm"]:hover {
     font-size: 0.78rem;
     font-weight: 750;
 }
-
 .conviva-welcome-sed {
     display: flex;
     align-items: center;
@@ -1670,7 +1399,6 @@ div[data-testid="stForm"]:hover {
     box-shadow: 0 8px 20px rgba(15,23,42,0.06);
     margin-bottom: 1rem;
 }
-
 .conviva-welcome-sed-icon {
     width: 44px;
     height: 44px;
@@ -1680,30 +1408,23 @@ div[data-testid="stForm"]:hover {
     background: #eaf6ff;
     font-size: 1.5rem;
 }
-
 .conviva-welcome-sed-title {
     margin: 0;
     color: #1f1b3a;
     font-size: 1.12rem;
     font-weight: 850;
 }
-
 .conviva-welcome-sed-sub {
     margin: 0.2rem 0 0;
     color: #5b6778;
     font-size: 0.88rem;
 }
-
 .conviva-welcome-sed-quote {
     margin: 0.35rem 0 0;
     color: #0f766e;
     font-size: 0.86rem;
     font-weight: 800;
 }
-
-/* ============================================ */
-/* ========== FORM PANELS ========== */
-/* ============================================ */
 .form-panel {
     margin: 0.2rem 0 1rem 0;
     padding: 1rem 1.1rem;
@@ -1712,7 +1433,6 @@ div[data-testid="stForm"]:hover {
     border: 1px solid rgba(148,163,184,0.20);
     box-shadow: 0 16px 30px rgba(15,23,42,0.07);
 }
-
 .form-panel-title {
     margin: 0;
     font-family: 'Nunito', sans-serif;
@@ -1720,16 +1440,11 @@ div[data-testid="stForm"]:hover {
     font-weight: 900;
     color: #0f172a;
 }
-
 .form-panel-subtitle {
     margin: 0.18rem 0 0 0;
     color: #64748b;
     font-size: 0.86rem;
 }
-
-/* ============================================ */
-/* ========== DATAFRAME PREMIUM ========== */
-/* ============================================ */
 [data-testid="stDataFrame"] {
     border-radius: 22px !important;
     overflow: hidden !important;
@@ -1737,31 +1452,23 @@ div[data-testid="stForm"]:hover {
     box-shadow: 0 16px 32px rgba(15,23,42,0.08) !important;
     background: rgba(255,255,255,0.96) !important;
 }
-
 [data-testid="stDataFrame"] [role="grid"] {
     border-radius: 22px !important;
 }
-
 [data-testid="stDataFrame"] [role="columnheader"] {
     background: linear-gradient(180deg, #eff6ff 0%, #e0f2fe 100%) !important;
     color: #0f172a !important;
     font-weight: 800 !important;
     border-bottom: 1px solid rgba(148,163,184,0.20) !important;
 }
-
 [data-testid="stDataFrame"] [role="gridcell"] {
     background: rgba(255,255,255,0.96) !important;
     color: #0f172a !important;
     border-color: rgba(226,232,240,0.75) !important;
 }
-
 [data-testid="stDataFrame"] [role="row"]:hover [role="gridcell"] {
     background: #f8fbff !important;
 }
-
-/* ============================================ */
-/* ========== RESPONSIVO ========== */
-/* ============================================ */
 @media (max-width: 768px) {
     .main-header { padding: 1.5rem 1rem; }
     .school-name  { font-size: 1.7rem; }
@@ -1789,13 +1496,6 @@ div[data-testid="stForm"]:hover {
     }
     .school-info-chips { display: none; }
 }
-
-
-/* ====================================================== */
-/* CAMADA FINAL - SED PASTEL / ARCO-IRIS / UNICORNIO       */
-/* Objetivo: uma unica camada de padronizacao visual.      */
-/* Mantem as funcoes existentes, reduz poluicao e conflitos.*/
-/* ====================================================== */
 :root {
     --sed-blue: #2f9ddd;
     --sed-blue-dark: #1d75b9;
@@ -1817,8 +1517,6 @@ div[data-testid="stForm"]:hover {
     --sed-shadow: 0 10px 24px rgba(35, 91, 138, 0.08);
     --uni-shadow: 0 14px 32px rgba(168, 85, 247, 0.08);
 }
-
-/* Fundo pastel inspirado na imagem enviada, sem usar imagem externa/watermark */
 .stApp {
     background:
         radial-gradient(circle at 10% 7%, rgba(255,183,233,0.58), transparent 30%),
@@ -1836,8 +1534,6 @@ div[data-testid="stForm"]:hover {
     padding-right: 1.7rem !important;
     padding-bottom: 2.5rem !important;
 }
-
-/* Tipografia institucional, menor e mais uniforme */
 html, body, [class*="css"] { font-family: 'Inter', 'Segoe UI', sans-serif !important; }
 h1, h2, h3, h4, h5, h6 { font-family: 'Nunito', sans-serif !important; color: var(--uni-text) !important; letter-spacing: -0.015em !important; }
 h1 { font-size: clamp(1.45rem, 2vw, 1.9rem) !important; line-height: 1.16 !important; }
@@ -1846,8 +1542,6 @@ h3 { font-size: 1.08rem !important; line-height: 1.24 !important; }
 h4, h5, h6 { font-size: 0.98rem !important; line-height: 1.28 !important; }
 p, span, div, label, li { line-height: 1.48 !important; }
 small, .small-muted, .stCaption { font-size: 0.82rem !important; color: var(--uni-muted) !important; }
-
-/* Sidebar: modelo SED em azul, com toque pastel */
 section[data-testid="stSidebar"] {
     background:
         linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(244,250,255,0.92) 54%, rgba(253,242,255,0.90) 100%) !important;
@@ -1886,8 +1580,6 @@ section[data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="prim
     border: 1px solid rgba(255,255,255,0.78) !important;
     box-shadow: 0 8px 18px rgba(217,70,239,0.16) !important;
 }
-
-/* Topo/painel SED com cores de unicornio */
 .sed-dashboard-header,
 .page-banner,
 .conviva-welcome-sed,
@@ -1950,8 +1642,6 @@ div[data-testid="stForm"] {
 }
 .conviva-welcome-sed { border-left: 6px solid #21c4a8 !important; }
 .dashboard-panorama-bar { background: linear-gradient(90deg, #21c4a8, #2f9ddd, #b98cff) !important; }
-
-/* Page header vira cabecalho SED compacto em todas as paginas */
 .page-banner {
     padding: 0 !important;
     margin-bottom: 1rem !important;
@@ -1962,8 +1652,6 @@ div[data-testid="stForm"] {
 .page-banner-title { font-size: 1.28rem !important; line-height: 1.18 !important; margin: 0.08rem 0 !important; }
 .page-banner-subtitle { font-size: 0.88rem !important; color: var(--uni-muted) !important; margin: 0.1rem 0 0 !important; }
 .page-banner::after { display: none !important; }
-
-/* Cards centrais no estilo modulos da SED, com pastel */
 .quick-action-card,
 .sed-feature-card,
 .sed-tool-card,
@@ -1988,8 +1676,6 @@ div[data-testid="stForm"] {
 .form-panel-subtitle,
 .sed-form-card-subtitle,
 .sed-section-subtitle { color: var(--uni-muted) !important; font-size: 0.86rem !important; }
-
-/* Metricas compactas */
 [data-testid="stMetric"], [data-testid="metric-container"] {
     background: rgba(255,255,255,0.86) !important;
     border: 1px solid var(--uni-border) !important;
@@ -2005,8 +1691,6 @@ div[data-testid="stForm"] {
     text-transform: uppercase !important;
 }
 [data-testid="stMetricValue"] { color: #24324f !important; font-size: 1.35rem !important; font-weight: 900 !important; }
-
-/* Inputs e labels padronizados */
 .stTextInput label,
 .stTextArea label,
 .stSelectbox label,
@@ -2041,8 +1725,6 @@ div[data-testid="stForm"] {
     border-color: #2f9ddd !important;
     box-shadow: 0 0 0 3px rgba(47,157,221,0.12) !important;
 }
-
-/* Botoes SED com variante arco-iris */
 .stButton > button {
     border-radius: 7px !important;
     min-height: 39px !important;
@@ -2063,8 +1745,6 @@ div[data-testid="stForm"] {
     border-color: var(--uni-border-strong) !important;
 }
 .stButton > button:hover { transform: translateY(-1px) !important; filter: brightness(1.02) !important; }
-
-/* Abas mais secas, como sistema institucional */
 [data-testid="stTabs"] div[role="tablist"] {
     gap: 0.35rem !important;
     background: rgba(255,255,255,0.72) !important;
@@ -2086,8 +1766,6 @@ div[data-testid="stForm"] {
     color: #2f6690 !important;
     box-shadow: none !important;
 }
-
-/* Tabelas e editores */
 [data-testid="stDataFrame"],
 [data-testid="stDataEditor"],
 [data-testid="stTable"] {
@@ -2103,8 +1781,6 @@ div[data-testid="stForm"] {
     color: #24324f !important;
     font-weight: 900 !important;
 }
-
-/* Expanders como modulos recolhiveis */
 div[data-testid="stExpander"] {
     border-radius: 8px !important;
     border: 1px solid var(--uni-border) !important;
@@ -2117,8 +1793,6 @@ div[data-testid="stExpander"] summary {
     color: #24324f !important;
     font-weight: 850 !important;
 }
-
-/* Alertas limpos */
 .stAlert, .success-box, .warning-box, .error-box, .info-box {
     border-radius: 8px !important;
     border: 1px solid var(--uni-border) !important;
@@ -2128,8 +1802,6 @@ div[data-testid="stExpander"] summary {
 .warning-box { background: linear-gradient(135deg, #fff8db, #fffdf0) !important; }
 .error-box { background: linear-gradient(135deg, #fff1f4, #fff7fb) !important; }
 .info-box { background: linear-gradient(135deg, #eaf6ff, #f8fbff) !important; }
-
-/* Classes utilitarias para padronizar paginas especificas */
 .sed-clean-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -2154,7 +1826,6 @@ div[data-testid="stExpander"] summary {
     font-size: 0.86rem;
     color: var(--uni-muted);
 }
-
 @media (max-width: 768px) {
     section[data-testid="stSidebar"] { min-width: 285px !important; max-width: 285px !important; }
     .main .block-container { padding-left: 0.9rem !important; padding-right: 0.9rem !important; }
@@ -2162,12 +1833,6 @@ div[data-testid="stExpander"] summary {
     .sed-dashboard-user { text-align: left !important; }
     .dashboard-panorama-grid { grid-template-columns: 1fr !important; }
 }
-
-
-
-/* ====================================================== */
-/* AJUSTE FINAL — HEADER SED + MENU ARCO-ÍRIS PASTEL      */
-/* ====================================================== */
 .sed-global-header {
     background: #ffffff !important;
     border: 1px solid #d7e3f0 !important;
@@ -2248,8 +1913,6 @@ div[data-testid="stExpander"] summary {
 .sed-current-page {
     display: none !important;
 }
-
-/* Menu lateral: todos os botões no padrão visual do botão Conselho */
 section[data-testid="stSidebar"] div[data-testid="stButton"] > button {
     background: linear-gradient(120deg, #ff9ad5 0%, #ffd97a 23%, #a6f4e7 48%, #8bc7ff 72%, #c99bff 100%) !important;
     color: #17405f !important;
@@ -2271,8 +1934,6 @@ section[data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="prim
     border: 1.5px solid rgba(96,165,250,0.55) !important;
     box-shadow: 0 8px 18px rgba(124, 58, 237, 0.22) !important;
 }
-
-/* Cartões compactos para a página Conselho */
 .conselho-doc-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
@@ -2305,30 +1966,23 @@ section[data-testid="stSidebar"] div[data-testid="stButton"] > button[kind="prim
     box-shadow: 0 8px 18px rgba(15,23,42,0.06);
     margin: 0.75rem 0 0.85rem 0;
 }
-
 @media (max-width: 900px) {
     .sed-header-top { align-items: flex-start !important; flex-direction: column !important; }
     .sed-user-box { text-align: left !important; max-width: 100% !important; }
     .sed-top-actions { justify-content: flex-start !important; }
 }
-
 section[data-testid="stSidebar"][aria-expanded="false"] {
     min-width: 0 !important;
     max-width: 0 !important;
     width: 0 !important;
 }
-
 section[data-testid="stSidebar"][aria-expanded="false"] > div:first-child {
     display: none !important;
 }
-
 section[data-testid="stSidebar"][aria-expanded="false"] ~ div .main .block-container,
 section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-container {
     padding-left: 1rem !important;
 }
-
-/* Camada final dos cards do Dashboard: usa classe exclusiva para não herdar
-   estilos transparentes de métricas, cards genéricos ou tema do Streamlit. */
 .conviva-solid-stat-card {
     min-height: 156px !important;
     border-radius: 14px !important;
@@ -2394,7 +2048,6 @@ section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-conta
     font-size: 0.72rem !important;
     font-weight: 750 !important;
 }
-
 </style>
 """, unsafe_allow_html=True)
 # ======================================================
@@ -2444,30 +2097,23 @@ if 'pagina_atual' not in st.session_state:
 # Lista de itens do menu com ícones
 menu_items = [
     {"nome": "Dashboard", "icone": "🏠"},
-    {"nome": "Registrar Ocorrência", "icone": "📝"},
-    {"nome": "Relatório dos Estudantes", "icone": "🧾"},
-    {"nome": "Conselho", "icone": "🏛️"},
-    {"nome": "Prova Paulista", "icone": "🏆"},
-    {"nome": "Histórico de Ocorrências", "icone": "📋"},
     {"nome": "Comunicado aos Pais", "icone": "📄"},
-    {"nome": "Alunos e Turmas", "icone": "👥"},
     {"nome": "Cadastrar Professores", "icone": "👨‍🏫"},
     {"nome": "Cadastrar Assinaturas", "icone": "👤"},
     {"nome": "Eletiva", "icone": "🎨"},
     {"nome": "Tutoria", "icone": "🫂"},
-    {"nome": "Lista Provisória de Tutoria", "icone": "🧾"},
     {"nome": "Gráficos e Indicadores", "icone": "📊"},
     {"nome": "Imprimir PDF", "icone": "🖨️"},
     {"nome": "Mapão", "icone": "🗺️"},
     {"nome": "Mapa da Sala", "icone": "🏫"},
     {"nome": "Agendamento de Espaços", "icone": "📅"},
-    {"nome": "Portal do Responsável", "icone": "👨‍👩‍👧"},
     {"nome": "Backups", "icone": "💾"},
 ]
 
 if ACCESS_CONTEXT.role == "parent":
-    menu_items = [item for item in menu_items if item["nome"] == "Portal do Responsável"]
-    st.session_state.pagina_atual = "👨‍👩‍👧 Portal do Responsável"
+    # Portal do Responsável desativado: contas de responsável não acessam o sistema interno.
+    st.error("Esta área não está disponível para o perfil da sua conta.")
+    st.stop()
 
 # Criar botões estilizados
 for item in menu_items:
@@ -2486,10 +2132,6 @@ for item in menu_items:
 
 # Atualizar a variável menu
 menu = st.session_state.pagina_atual
-if menu == "🧾 Lista Provisória de Tutoria":
-    st.session_state.pagina_atual = "🏠 Dashboard"
-    st.switch_page("pages/Lista_Provisoria_Tutoria.py")
-
 # Cabeçalho global no padrão SED para páginas internas.
 def _render_sed_header_global(pagina_atual: str):
     titulo_limpo = str(pagina_atual or "Dashboard")
@@ -2886,22 +2528,6 @@ def _nome_responsavel_tutoria_tem_nome_sobrenome(nome: str) -> bool:
     if len(re.sub(r"[^A-Za-zÀ-ÿ]", "", texto)) < 5:
         return False
     return True
-
-
-def _primeiro_nome_tutoria(nome: str) -> str:
-    partes = [p for p in re.split(r"\s+", str(nome or "").strip()) if p]
-    return normalizar_texto(partes[0]) if partes else ""
-
-
-def _nomes_professores_cadastrados_validos(df_professores_base: pd.DataFrame | None = None) -> list[str]:
-    nomes = []
-    try:
-        if df_professores_base is not None and not df_professores_base.empty and "nome" in df_professores_base.columns:
-            nomes = df_professores_base["nome"].dropna().astype(str).str.strip().tolist()
-    except Exception:
-        nomes = []
-    nomes = [n for n in nomes if _nome_responsavel_tutoria_tem_nome_sobrenome(n)]
-    return sorted(set(nomes), key=lambda x: normalizar_texto(x))
 
 
 def normalizar_responsaveis_tutoria_para_exibicao(tutoria_dict: dict, df_professores_base: pd.DataFrame | None = None) -> dict:
@@ -3411,12 +3037,6 @@ PROTOCOLO_179 = corrigir_protocolo_179(PROTOCOLO_179)
 # FUNÇÕES UTILITÁRIAS PREMIUM
 # ======================================================
 
-def show_toast(message: str, type: str = "success", duration: int = 3000):
-    """Mostra notificação toast estilizada"""
-    icon = "✅" if type == "success" else "❌" if type == "error" else "⚠️" if type == "warning" else "ℹ️"
-    st.toast(f"{icon} {message}")
-
-
 # [limpeza] definição duplicada de page_header removida; mantida a versão final.
 
 
@@ -3444,11 +3064,6 @@ def page_header(titulo: str, subtitulo: str = "", cor: str = "#2f9ddd"):
         </div>
     </div>
     """, unsafe_allow_html=True)
-
-def info_message(message: str, type: str = "info"):
-    """Mostra mensagem estilizada"""
-    box_class = f"{type}-box"
-    st.markdown(f'<div class="{box_class} animate-slide-in">{message}</div>', unsafe_allow_html=True)
 
 def normalizar_texto(valor: str) -> str:
     """Normaliza texto: remove acentos, converte para maiúsculo, remove espaços duplicados"""
@@ -4017,44 +3632,6 @@ def encontrar_melhor_match(nome_busca: str, nomes_existentes: list) -> tuple:
             melhor_match = nome
     return melhor_match, melhor_score
 
-def buscar_infracao_fuzzy(busca: str, protocolo: dict) -> dict:
-    """Busca infrações no PROTOCOLO_179 usando similaridade textual"""
-    if not busca or len(busca.strip()) < 2:
-        return {}
-    busca_norm = normalizar_texto(busca)
-    resultados = {}
-    palavras_chave = {
-        "CELULAR": ["CELULAR", "TELEFONE", "SMARTPHONE", "DISPOSITIVO"],
-        "ATRASO": ["ATRASO", "ATRASADO", "PONTUALIDADE"],
-        "BULLYING": ["BULLYING", "CYBERBULLYING", "INTIMIDACAO"],
-        "AGRESSAO": ["AGRESSAO", "AGREDIR", "VIOLENCIA"],
-        "FURTO": ["FURTO", "ROUBO", "SUBTRAIR"],
-        "DROGA": ["DROGA", "ALCOOL", "CIGARRO", "MACONHA", "SUBSTANCIA"],
-        "ARMA": ["ARMA", "FACA", "CANIVETE"],
-        "AMEACA": ["AMEACA", "INTIMIDAR"],
-        "DISCRIMINACAO": ["RACISMO", "HOMOFOBIA", "PRECONCEITO", "DISCRIMINACAO"],
-        "SAIDA": ["SAIDA", "SAIR", "FUGIR", "EVADIR", "CABULAR", "AUSENCIA"],
-        "FALSIFICAR": ["FALSIFICAR", "ASSINATURA", "COLAR", "COPIAR"],
-        "SUICIDIO": ["SUICIDIO", "AUTOMUTILACAO", "EMOCIONAL", "ISOLAMENTO"],
-        "DIGITAL": ["CYBER", "CIBERNETICO", "FAKE NEWS", "ONLINE"],
-    }
-    for grupo, infracoes in protocolo.items():
-        encontradas = {}
-        for nome_infracao, dados in infracoes.items():
-            nome_norm = normalizar_texto(nome_infracao)
-            similaridade = SequenceMatcher(None, busca_norm, nome_norm).ratio()
-            match_parcial = busca_norm in nome_norm
-            match_chave = False
-            for termos in palavras_chave.values():
-                if any(t in busca_norm for t in termos) and any(t in nome_norm for t in termos):
-                    match_chave = True
-                    break
-            if similaridade >= 0.4 or match_parcial or match_chave:
-                encontradas[nome_infracao] = dados
-        if encontradas:
-            resultados[grupo] = encontradas
-    return resultados
-
 # ======================================================
 # ======================================================
 # IA CONVIVA PEDAGÓGICA ONLINE — CONFIGURAÇÃO
@@ -4245,15 +3822,6 @@ def _limpar_texto_para_ia(texto: str) -> str:
     for termo in TERMOS_OFENSIVOS_RELATORIO:
         texto_limpo = re.sub(re.escape(termo), "[termo inadequado]", texto_limpo, flags=re.IGNORECASE)
     return texto_limpo.strip()
-
-
-def _texto_tem_termo_inadequado(texto: str) -> bool:
-    texto_norm = normalizar_texto(texto or "")
-    texto_bruto = str(texto or "").lower()
-    return (
-        any(normalizar_texto(termo) in texto_norm for termo in TERMOS_OFENSIVOS_RELATORIO)
-        or any(fragmento in texto_bruto for fragmento in ("pregui", "idiota", "burro", "incapaz", "relaxad", "desleixad", "brigu", "barulh", "excess", "desrespeit"))
-    )
 
 
 def _modelos_gemini_para_tentar() -> list[str]:
@@ -4736,21 +4304,18 @@ def exibir_gamificacao_sidebar():
 def assistente_virtual(pergunta: str) -> str:
     """Responde perguntas frequentes sobre o sistema"""
     respostas = {
-        "como registrar ocorrência": "Vá em '📝 Registrar Ocorrência', selecione a turma, o aluno e use a busca inteligente para encontrar a infração.",
-        "como importar alunos": "Use '👥 Alunos e Turmas > 📥 Importar alunos', selecione o arquivo CSV da SEDUC, escolha a turma e clique em Importar.",
         "como agendar espaço": "Em '📅 Agendamento de Espaços', use '✨ Agendar' para data específica ou '🗓️ Grade Semanal' para horários fixos.",
         "como criar comunicado": "Em '📄 Comunicado aos Pais', selecione o aluno e a ocorrência, marque as medidas e gere o PDF.",
         "como ver gráficos": "Acesse '📊 Gráficos e Indicadores' para análises visuais das ocorrências.",
         "como cadastrar professor": "Em '👨‍🏫 Cadastrar Professores', preencha nome e cargo, ou importe uma lista em massa.",
         "como fazer backup": "Vá em '💾 Backups' para gerar ou importar backups do sistema.",
         "mapa da sala": "Em '🏫 Mapa da Sala', configure fileiras e carteiras, depois distribua os alunos.",
-        "portal do responsável": "Acesse '👨‍👩‍👧 Portal do Responsável' e faça login com o RA do aluno.",
     }
     pergunta_lower = pergunta.lower()
     for chave, resposta in respostas.items():
         if chave in pergunta_lower:
             return resposta
-    return "Desculpe, não entendi. Tente perguntar sobre: registrar ocorrência, importar alunos, agendar espaço, criar comunicado, ver gráficos, cadastrar professor, fazer backup, mapa da sala ou portal do responsável."
+    return "Desculpe, não entendi. Tente perguntar sobre: agendar espaço, criar comunicado, ver gráficos, cadastrar professor, fazer backup ou mapa da sala."
 
 def exibir_assistente_sidebar():
     """Exibe o assistente virtual no sidebar"""
@@ -5335,15 +4900,6 @@ def _limpar_cache_supabase_completo():
 # com PostgreSQL local, mas mantemos as funções para não quebrar chamadas restantes.
 CACHE_LOCAL_ATIVO = False
 
-def _limpar_cache_local_supabase():
-    pass
-
-def _gravar_cache_local_supabase(path, payload):
-    pass
-
-def _ler_cache_local_supabase(path, permitir_expirado=False):
-    return None
-   
 # ======================================================
 # ALUNOS
 # ======================================================
@@ -5370,364 +4926,6 @@ def carregar_alunos() -> pd.DataFrame:
             df[col] = ""
         df[col] = df[col].astype(str).fillna("").str.strip()
     return df
-
-@com_tratamento_erro
-def salvar_aluno(aluno: dict) -> bool:
-    valido, msg = Validadores.validar_nao_vazio(aluno.get("nome"), "Nome do aluno")
-    if not valido:
-        raise ErroValidacao("nome", msg)
-    sucesso = _supabase_mutation("POST", "alunos", aluno, "salvar aluno")
-    if sucesso:
-        try:
-            carregar_alunos.clear()
-        except Exception:
-            pass
-        try:
-            _supabase_get_dataframe.clear()
-        except Exception:
-            pass
-    return sucesso
-
-@com_tratamento_erro
-def atualizar_aluno(ra: str, dados: dict) -> bool:
-    ra_url = requests.utils.quote(str(ra), safe="")
-    sucesso = _supabase_mutation("PATCH", f"alunos?ra=eq.{ra_url}", dados, "atualizar aluno")
-    if sucesso:
-        try:
-            carregar_alunos.clear()
-        except Exception:
-            pass
-        try:
-            _supabase_get_dataframe.clear()
-        except Exception:
-            pass
-    return sucesso
-
-@com_tratamento_erro
-def excluir_alunos_por_turma(turma: str) -> bool:
-    if not turma:
-        raise ErroValidacao("turma", "Turma não pode ser vazia")
-    turma_url = requests.utils.quote(str(turma), safe="")
-    sucesso = _supabase_mutation("DELETE", f"alunos?turma=eq.{turma_url}", None, "excluir alunos da turma")
-    if sucesso:
-        carregar_alunos.clear()
-    return sucesso
-
-
-def _ler_csv_lista_seduc(arquivo) -> pd.DataFrame:
-    """Lê a lista da SEDUC mesmo quando o CSV vem com título/data antes do cabeçalho.
-
-    O arquivo costuma vir assim:
-    Linha 1: Lista de Alunos;07/05/2026 20:01
-    Linha 2: em branco
-    Linha 3: Nº de chamada;Nome do Aluno;RA;Dig. RA;UF RA;Data de Nascimento;Situação do Aluno
-    """
-    if arquivo is None:
-        return pd.DataFrame()
-
-    try:
-        pos = arquivo.tell()
-    except Exception:
-        pos = None
-
-    try:
-        conteudo = arquivo.getvalue()
-    except Exception:
-        conteudo = arquivo.read()
-
-    if pos is not None:
-        try:
-            arquivo.seek(pos)
-        except Exception:
-            pass
-
-    if isinstance(conteudo, str):
-        bruto = conteudo.encode("utf-8", errors="ignore")
-    else:
-        bruto = conteudo or b""
-
-    texto = None
-    for enc in ["utf-8-sig", "utf-8", "cp1252", "latin1"]:
-        try:
-            texto = bruto.decode(enc)
-            break
-        except Exception:
-            continue
-    if texto is None:
-        texto = bruto.decode("utf-8", errors="ignore")
-
-    linhas = texto.splitlines()
-    idx_cabecalho = None
-    for i, linha in enumerate(linhas):
-        norm = normalizar_texto(linha)
-        if "NOME" in norm and "ALUNO" in norm and "RA" in norm:
-            idx_cabecalho = i
-            break
-
-    if idx_cabecalho is None:
-        # Fallback para arquivos sem linha extra. Tenta separadores comuns.
-        for sep in [";", ",", "\t"]:
-            try:
-                teste = pd.read_csv(io.BytesIO(bruto), sep=sep, encoding="utf-8-sig", dtype=str).fillna("")
-                if len(teste.columns) >= 3:
-                    return teste
-            except Exception:
-                continue
-        return pd.read_csv(io.BytesIO(bruto), sep=";", encoding="utf-8-sig", dtype=str).fillna("")
-
-    csv_limpo = "\n".join(linhas[idx_cabecalho:])
-    for sep in [";", ",", "\t"]:
-        try:
-            teste = pd.read_csv(io.StringIO(csv_limpo), sep=sep, dtype=str).fillna("")
-            if len(teste.columns) >= 3:
-                return teste
-        except Exception:
-            continue
-    return pd.read_csv(io.StringIO(csv_limpo), sep=";", dtype=str).fillna("")
-
-
-def _normalizar_colunas_lista_seduc(df_import: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
-    """Identifica e devolve somente os campos essenciais da lista oficial: Nome, RA e Situação."""
-    if df_import is None or df_import.empty:
-        return pd.DataFrame(columns=["nome", "ra", "situacao"]), {}
-
-    df = df_import.copy()
-    df.columns = [str(c).replace("\ufeff", "").strip() for c in df.columns]
-    colunas = df.columns.tolist()
-
-    def norm_col(c):
-        return normalizar_texto(c).replace("Ã", "A")
-
-    col_nome = None
-    col_ra = None
-    col_situacao = None
-
-    for c in colunas:
-        n = norm_col(c)
-        if col_nome is None and (("NOME" in n and "ALUNO" in n) or n == "NOME"):
-            col_nome = c
-        if col_ra is None and "RA" in n and "DIG" not in n and "UF" not in n:
-            col_ra = c
-        if col_situacao is None and ("SITUACAO" in n or "SITUA" in n or "STATUS" in n):
-            col_situacao = c
-
-    # Fallback por conteúdo se algum cabeçalho veio estranho.
-    if col_ra is None:
-        for c in colunas:
-            if "DIG" in norm_col(c) or "UF" in norm_col(c):
-                continue
-            amostra = df[c].dropna().astype(str).head(20)
-            if sum(len("".join(ch for ch in v if ch.isdigit())) >= 7 for v in amostra) >= 3:
-                col_ra = c
-                break
-
-    if col_nome is None:
-        melhor = None
-        pontos = -1
-        for c in colunas:
-            n = norm_col(c)
-            if "RA" in n or "DATA" in n or "SITU" in n:
-                continue
-            score = 0
-            for v in df[c].dropna().astype(str).head(20):
-                v = v.strip()
-                if len(v) >= 6 and any(ch.isalpha() for ch in v) and " " in v:
-                    score += 1
-            if score > pontos:
-                melhor, pontos = c, score
-        if pontos >= 3:
-            col_nome = melhor
-
-    if col_situacao is None:
-        valores_sit = {"ATIVO", "TRANSFERIDO", "REMANEJAMENTO", "REMANEJADO", "INATIVO", "BAIXADO"}
-        for c in colunas:
-            amostra = {normalizar_texto(v) for v in df[c].dropna().astype(str).head(30)}
-            if len(amostra.intersection(valores_sit)) >= 1:
-                col_situacao = c
-                break
-
-    if col_nome is None or col_ra is None:
-        return pd.DataFrame(columns=["nome", "ra", "situacao"]), {
-            "col_nome": col_nome,
-            "col_ra": col_ra,
-            "col_situacao": col_situacao,
-        }
-
-    registros = []
-    for _, row in df.iterrows():
-        nome = str(row.get(col_nome, "") or "").strip()
-        ra = "".join(ch for ch in str(row.get(col_ra, "") or "") if ch.isdigit())
-        if not nome or normalizar_texto(nome) in {"NAN", "NONE", "NOME DO ALUNO", "LISTA DE ALUNOS"}:
-            continue
-        if not ra or len(ra) < 5:
-            continue
-
-        situacao = "Ativo"
-        if col_situacao:
-            sit = str(row.get(col_situacao, "") or "").strip()
-            sit_norm = normalizar_texto(sit)
-            if "TRANSFER" in sit_norm:
-                situacao = "Transferido"
-            elif "REMANEJ" in sit_norm:
-                situacao = "Remanejamento"
-            elif "BAIX" in sit_norm:
-                situacao = "Baixado"
-            elif "INATIV" in sit_norm:
-                situacao = "Inativo"
-            elif "ATIV" in sit_norm:
-                situacao = "Ativo"
-            elif sit:
-                situacao = sit
-
-        registros.append({"nome": nome, "ra": ra, "situacao": situacao})
-
-    base = pd.DataFrame(registros).drop_duplicates(subset=["ra"], keep="last") if registros else pd.DataFrame(columns=["nome", "ra", "situacao"])
-    return base, {"col_nome": col_nome, "col_ra": col_ra, "col_situacao": col_situacao}
-
-
-def _backup_local_turma_antes_substituicao(turma: str, df_alunos_base: pd.DataFrame, novos: pd.DataFrame) -> str:
-    """Cria backup local antes de atualizar a lista oficial da turma."""
-    pasta = os.path.join(os.getcwd(), "data", "backups_listas_turmas")
-    os.makedirs(pasta, exist_ok=True)
-    ts = datetime.now().strftime("%Y%m%d_%H%M%S")
-    nome_arquivo = f"backup_lista_{turma_para_comparacao(turma) or 'turma'}_{ts}.json".replace("/", "_")
-    caminho = os.path.join(pasta, nome_arquivo)
-    atual = pd.DataFrame()
-    if df_alunos_base is not None and not df_alunos_base.empty and "turma" in df_alunos_base.columns:
-        atual = df_alunos_base[df_alunos_base["turma"].astype(str).apply(turma_para_comparacao) == turma_para_comparacao(turma)].copy()
-    payload = {
-        "turma": turma,
-        "data_backup": datetime.now().isoformat(),
-        "alunos_anteriores": atual.to_dict(orient="records"),
-        "novos_alunos": novos.to_dict(orient="records") if novos is not None else [],
-    }
-    with open(caminho, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-    return caminho
-
-
-def _formatar_data_curta(valor) -> str:
-    if not valor or str(valor).strip().lower() in {"nan", "none", "nat"}:
-        return "não registrada"
-    try:
-        data = pd.to_datetime(valor)
-        if pd.isna(data):
-            return "não registrada"
-        return data.strftime("%d/%m/%Y %H:%M")
-    except Exception:
-        return str(valor)[:16] or "não registrada"
-
-
-def _registrar_data_substituicao_turma(turma: str, df_config_turmas_atual: pd.DataFrame | None = None):
-    """Guarda a última data de substituição usando updated_at da configuração da turma.
-    Não exige coluna nova no Supabase.
-    """
-    coordenador = ""
-    try:
-        if df_config_turmas_atual is not None and not df_config_turmas_atual.empty and "turma" in df_config_turmas_atual.columns:
-            linha = df_config_turmas_atual[df_config_turmas_atual["turma"].astype(str) == str(turma)]
-            if not linha.empty:
-                coordenador = str(linha.iloc[0].get("coordenador_sala", "") or "").strip()
-        salvar_config_turma(turma, coordenador)
-    except Exception as e:
-        logger.warning(f"Não foi possível registrar data de substituição da turma {turma}: {e}")
-
-
-def _substituir_lista_oficial_turma_com_segurança(turma: str, novos_df: pd.DataFrame, df_alunos_base: pd.DataFrame) -> dict:
-    """Atualiza a lista oficial da turma preservando dados de outras páginas.\n\n    Estratégia segura:\n    1. Faz backup local da turma atual.\n    2. Atualiza/insere todos os alunos do arquivo novo.\n    3. Só remove da tabela alunos os RAs antigos da turma que não vieram no arquivo se a etapa 2 não tiver erro.\n    4. Sincroniza Eletiva/Tutoria sem apagar os vínculos salvos.\n    """
-    if novos_df is None or novos_df.empty:
-        raise ErroValidacao("arquivo", "Nenhum estudante válido foi identificado no arquivo.")
-
-    novos_df = novos_df.copy()
-    novos_df["turma"] = turma
-    backup = _backup_local_turma_antes_substituicao(turma, df_alunos_base, novos_df)
-
-    existentes = df_alunos_base.copy() if df_alunos_base is not None else pd.DataFrame()
-    existentes_ra = set(existentes["ra"].astype(str).str.replace(r"\D", "", regex=True)) if not existentes.empty and "ra" in existentes.columns else set()
-    atuais_turma = pd.DataFrame()
-    if not existentes.empty and "turma" in existentes.columns:
-        atuais_turma = existentes[existentes["turma"].astype(str).apply(turma_para_comparacao) == turma_para_comparacao(turma)]
-    atuais_ra = set(atuais_turma["ra"].astype(str).str.replace(r"\D", "", regex=True)) if not atuais_turma.empty and "ra" in atuais_turma.columns else set()
-    novos_ra = set(novos_df["ra"].astype(str).str.replace(r"\D", "", regex=True))
-
-    inseridos = atualizados = erros = removidos = 0
-    for _, row in novos_df.iterrows():
-        payload = {
-            "ra": str(row.get("ra", "") or "").strip(),
-            "nome": str(row.get("nome", "") or "").strip(),
-            "turma": turma,
-            "situacao": str(row.get("situacao", "Ativo") or "Ativo").strip(),
-        }
-        if not payload["ra"] or not payload["nome"]:
-            erros += 1
-            continue
-        try:
-            if payload["ra"] in existentes_ra:
-                if atualizar_aluno(payload["ra"], payload):
-                    atualizados += 1
-                else:
-                    erros += 1
-            else:
-                if salvar_aluno(payload):
-                    inseridos += 1
-                else:
-                    erros += 1
-        except Exception as e:
-            logger.error(f"Erro ao salvar aluno {payload.get('ra')} na substituição da turma {turma}: {e}")
-            erros += 1
-
-    if erros == 0:
-        for ra_antigo in sorted(atuais_ra - novos_ra):
-            try:
-                if _supabase_mutation("DELETE", f"alunos?ra=eq.{requests.utils.quote(ra_antigo, safe='')}", None, "remover aluno ausente da nova lista"):
-                    removidos += 1
-            except Exception as e:
-                logger.warning(f"Não foi possível remover RA antigo {ra_antigo} da turma {turma}: {e}")
-    else:
-        logger.warning(f"Remoção de ausentes bloqueada na turma {turma}; houve {erros} erro(s) ao salvar novos alunos.")
-
-    try:
-        carregar_alunos.clear()
-    except Exception:
-        pass
-    try:
-        _supabase_get_dataframe.clear()
-    except Exception:
-        pass
-
-    df_atualizado = carregar_alunos()
-    sync_stats = sincronizar_turmas_listas_com_base(df_atualizado, origem="substituicao_lista_oficial")
-    try:
-        _registrar_data_substituicao_turma(turma, carregar_config_turmas())
-    except Exception:
-        pass
-
-    return {
-        "inseridos": inseridos,
-        "atualizados": atualizados,
-        "removidos": removidos,
-        "erros": erros,
-        "backup": backup,
-        "sync": sync_stats,
-    }
-
-
-@com_tratamento_erro
-def editar_nome_turma(turma_antiga: str, turma_nova: str) -> bool:
-    if not turma_antiga or not turma_nova:
-        raise ErroValidacao("turma", "Nome da turma não pode ser vazio")
-    if turma_antiga == turma_nova:
-        return True
-    df_alunos = carregar_alunos()
-    alunos_turma = df_alunos[df_alunos["turma"] == turma_antiga]
-    sucesso_geral = True
-    for _, aluno in alunos_turma.iterrows():
-        if not atualizar_aluno(aluno["ra"], {"turma": turma_nova}):
-            sucesso_geral = False
-    if sucesso_geral:
-        carregar_alunos.clear()
-        return True
-    return False
 
 # ======================================================
 # PROFESSORES
@@ -5765,20 +4963,6 @@ def carregar_grade_horaria(turno: str = "Turno 1", ano_letivo: int = 2026) -> pd
         return df
     except Exception:
         return pd.DataFrame()
-
-
-def _filtrar_grade_por_professor(df_grade: pd.DataFrame, nome_prof: str) -> pd.DataFrame:
-    if df_grade is None or df_grade.empty or not nome_prof:
-        return pd.DataFrame()
-    chave = normalizar_texto(nome_prof)
-    # aceita nome curto da grade (ELIANE) dentro do nome completo do cadastro
-    def match(row_prof: str) -> bool:
-        p = normalizar_texto(row_prof)
-        if not p:
-            return False
-        return p in chave or chave in p or p.split()[0] in chave
-    mask = df_grade["professor"].astype(str).apply(match)
-    return df_grade[mask].copy()
 
 
 @com_tratamento_erro
@@ -5937,37 +5121,11 @@ def salvar_ocorrencia(ocorrencia: dict) -> bool:
         carregar_ocorrencias.clear()
     return sucesso
 
-@com_tratamento_erro
-def editar_ocorrencia(id_ocorrencia: int, dados: dict) -> bool:
-    sucesso = _supabase_mutation("PATCH", f"ocorrencias?id=eq.{id_ocorrencia}", dados, "editar ocorrência")
-    if sucesso:
-        carregar_ocorrencias.clear()
-    return sucesso
-
-@com_tratamento_erro
-def excluir_ocorrencia(id_ocorrencia: int) -> bool:
-    sucesso = _supabase_mutation("DELETE", f"ocorrencias?id=eq.{id_ocorrencia}", None, "excluir ocorrência")
-    if sucesso:
-        carregar_ocorrencias.clear()
-    return sucesso
-
 def verificar_ocorrencia_duplicada(ra: str, categoria: str, data_str: str, df_ocorrencias: pd.DataFrame) -> bool:
     if df_ocorrencias.empty:
         return False
     duplicadas = df_ocorrencias[(df_ocorrencias["ra"] == ra) & (df_ocorrencias["categoria"] == categoria) & (df_ocorrencias["data"] == data_str)]
     return not duplicadas.empty
-
-def consolidar_categoria_ocorrencia(infracoes: list[str]) -> str:
-    categorias = []
-    vistos = set()
-    for item in infracoes or []:
-        nome = str(item or "").strip()
-        chave = normalizar_texto(nome)
-        if not nome or chave in vistos:
-            continue
-        vistos.add(chave)
-        categorias.append(nome)
-    return " / ".join(categorias)
 
 # ======================================================
 # RELATÓRIOS DOS ESTUDANTES
@@ -5993,12 +5151,6 @@ def _carregar_relatorios_local() -> list[dict]:
         return dados if isinstance(dados, list) else []
     except Exception:
         return []
-
-def _salvar_relatorios_local(registros: list[dict]) -> bool:
-    _garantir_arquivo_relatorios_local()
-    with open(RELATORIOS_LOCAL_PATH, "w", encoding="utf-8") as arquivo:
-        json.dump(registros, arquivo, ensure_ascii=False, indent=2)
-    return True
 
 def normalizar_config_turmas(config_raw) -> dict:
     base = {}
@@ -6027,18 +5179,6 @@ def _carregar_turmas_config_local() -> dict:
     except Exception:
         return {}
 
-def _salvar_turmas_config_local(config: dict) -> bool:
-    _garantir_arquivo_json_local(TURMAS_CONFIG_LOCAL_PATH, {})
-    with open(TURMAS_CONFIG_LOCAL_PATH, "w", encoding="utf-8") as arquivo:
-        json.dump(normalizar_config_turmas(config), arquivo, ensure_ascii=False, indent=2)
-    return True
-
-def _limpar_cache_turmas_config():
-    try:
-        carregar_config_turmas.clear()
-    except Exception:
-        pass
-
 @st.cache_data(ttl=21600, show_spinner=False)
 def carregar_config_turmas() -> pd.DataFrame:
     if SUPABASE_VALID:
@@ -6047,118 +5187,6 @@ def carregar_config_turmas() -> pd.DataFrame:
         except Exception as e:
             logger.warning(f"Fallback local da configuração de turmas ativado: {e}")
     return pd.DataFrame(list(_carregar_turmas_config_local().values()))
-
-def salvar_config_turma(turma: str, coordenador_sala: str) -> tuple[bool, str]:
-    turma = str(turma).strip()
-    coordenador_sala = str(coordenador_sala).strip()
-    if not turma:
-        raise ErroValidacao("turma", "Informe a turma para salvar a configuração.")
-
-    payload = {
-        "turma": turma,
-        "coordenador_sala": coordenador_sala,
-        "updated_at": datetime.now().isoformat(),
-    }
-
-    if SUPABASE_VALID:
-        try:
-            _supabase_request("DELETE", f"turmas_config?turma=eq.{requests.utils.quote(turma, safe='')}")
-            _supabase_request("POST", "turmas_config", json=payload)
-            _limpar_cache_turmas_config()
-            return True, "supabase"
-        except Exception as e:
-            logger.warning(f"Salvando configuração de turma em base local por indisponibilidade do Supabase: {e}")
-
-    config = _carregar_turmas_config_local()
-    config[turma] = payload
-    _salvar_turmas_config_local(config)
-    _limpar_cache_turmas_config()
-    return True, "local"
-
-def renomear_config_turma(turma_antiga: str, turma_nova: str):
-    turma_antiga = str(turma_antiga).strip()
-    turma_nova = str(turma_nova).strip()
-    if not turma_antiga or not turma_nova or turma_antiga == turma_nova:
-        return
-    config_df = carregar_config_turmas()
-    coordenador = ""
-    if not config_df.empty and "turma" in config_df.columns:
-        config_filtrada = config_df[config_df["turma"].astype(str).str.strip() == turma_antiga]
-        if not config_filtrada.empty:
-            coordenador = str(config_filtrada.iloc[0].get("coordenador_sala", "")).strip()
-    if coordenador:
-        salvar_config_turma(turma_nova, coordenador)
-        excluir_config_turma(turma_antiga)
-
-def excluir_config_turma(turma: str):
-    turma = str(turma).strip()
-    if not turma:
-        return False, "local"
-    if SUPABASE_VALID:
-        try:
-            sucesso = _supabase_mutation("DELETE", f"turmas_config?turma=eq.{turma}", None, "excluir configuração da turma")
-            if sucesso:
-                _limpar_cache_turmas_config()
-                return True, "supabase"
-        except Exception as e:
-            logger.warning(f"Excluindo configuração de turma em base local por indisponibilidade do Supabase: {e}")
-    config = _carregar_turmas_config_local()
-    if turma in config:
-        del config[turma]
-        _salvar_turmas_config_local(config)
-        _limpar_cache_turmas_config()
-        return True, "local"
-    return False, "local"
-
-def _limpar_cache_relatorios():
-    try:
-        carregar_relatorios_estudantes.clear()
-    except Exception:
-        pass
-
-def _padronizar_relatorio_registro(registro: dict) -> dict:
-    agora_iso = datetime.now().isoformat()
-    base = {
-        "id": registro.get("id"),
-        "turma": str(registro.get("turma", "")).strip(),
-        "ra": str(registro.get("ra", "")).strip(),
-        "aluno": str(registro.get("aluno", "")).strip(),
-        "data_inicio": str(registro.get("data_inicio", "")).strip(),
-        "data_fim": str(registro.get("data_fim", "")).strip(),
-        "professor_autor": str(registro.get("professor_autor", "")).strip(),
-        "professor_responsavel_sala": str(registro.get("professor_responsavel_sala", "")).strip(),
-        "coordenador_sala": str(registro.get("coordenador_sala", "")).strip(),
-        "componente_curricular": str(registro.get("componente_curricular", "")).strip(),
-        "situacao_geral": str(registro.get("situacao_geral", "Em acompanhamento")).strip(),
-        "frequencia_percentual": float(registro.get("frequencia_percentual", 100) or 0),
-        "desenvolvimento_academico": str(registro.get("desenvolvimento_academico", "")).strip(),
-        "observacoes_comportamentais": str(registro.get("observacoes_comportamentais", "")).strip(),
-        "estrategias_adotadas": str(registro.get("estrategias_adotadas", "")).strip(),
-        "pontos_atencao": str(registro.get("pontos_atencao", "")).strip(),
-        "pontos_atencao_automaticos": registro.get("pontos_atencao_automaticos", []),
-        "indicacao_grave_professor": bool(registro.get("indicacao_grave_professor", False)),
-        "descricao_ponto_grave": str(registro.get("descricao_ponto_grave", "")).strip(),
-        "escrita_corrida_ultima": str(registro.get("escrita_corrida_ultima", "")).strip(),
-        "escrita_corrida_historico": str(registro.get("escrita_corrida_historico", "")).strip(),
-        "ultima_edicao_por": str(registro.get("ultima_edicao_por", registro.get("professor_autor", ""))).strip(),
-        "created_at": str(registro.get("created_at", agora_iso)).strip() or agora_iso,
-        "updated_at": str(registro.get("updated_at", agora_iso)).strip() or agora_iso,
-    }
-    if not isinstance(base["pontos_atencao_automaticos"], list):
-        try:
-            base["pontos_atencao_automaticos"] = json.loads(base["pontos_atencao_automaticos"])
-        except Exception:
-            base["pontos_atencao_automaticos"] = []
-    return base
-
-def _proximo_id_relatorio_local(registros: list[dict]) -> int:
-    ids = []
-    for item in registros:
-        try:
-            ids.append(int(item.get("id", 0)))
-        except Exception:
-            continue
-    return (max(ids) if ids else 0) + 1
 
 @st.cache_data(ttl=1800, show_spinner=False)
 def carregar_relatorios_estudantes() -> pd.DataFrame:
@@ -6172,337 +5200,9 @@ def carregar_relatorios_estudantes() -> pd.DataFrame:
             logger.warning(f"Fallback local de relatórios ativado: {e}")
     return pd.DataFrame(_carregar_relatorios_local())
 
-def salvar_relatorio_estudante(relatorio: dict) -> tuple[bool, str]:
-    relatorio = _padronizar_relatorio_registro(relatorio)
-    if not relatorio.get("aluno"):
-        raise ErroValidacao("aluno", "Selecione um estudante para salvar o relatório.")
-
-    relatorio["updated_at"] = datetime.now().isoformat()
-
-    if SUPABASE_VALID:
-        try:
-            payload = dict(relatorio)
-            if payload.get("id") in ("", None):
-                payload.pop("id", None)
-            try:
-                sucesso = _supabase_mutation("POST", "relatorios_estudantes", payload, "salvar relatório do estudante")
-                if sucesso:
-                    _limpar_cache_relatorios()
-                    return True, "supabase"
-            except Exception:
-                payload_sem_extras = dict(payload)
-                payload_sem_extras.pop("escrita_corrida_ultima", None)
-                payload_sem_extras.pop("escrita_corrida_historico", None)
-                if payload_sem_extras != payload:
-                    sucesso = _supabase_mutation("POST", "relatorios_estudantes", payload_sem_extras, "salvar relatório do estudante")
-                    if sucesso:
-                        _limpar_cache_relatorios()
-                        return True, "supabase"
-                raise
-        except Exception as e:
-            logger.warning(f"Salvando relatório em base local por indisponibilidade do Supabase: {e}")
-
-    registros = [_padronizar_relatorio_registro(item) for item in _carregar_relatorios_local()]
-    if not relatorio.get("id"):
-        relatorio["id"] = _proximo_id_relatorio_local(registros)
-    registros.append(relatorio)
-    _salvar_relatorios_local(registros)
-    _limpar_cache_relatorios()
-    return True, "local"
-
-def atualizar_relatorio_estudante(id_relatorio, dados: dict) -> tuple[bool, str]:
-    if not id_relatorio:
-        raise ErroValidacao("id", "Informe um relatório válido para edição.")
-
-    dados = dict(dados)
-    dados["updated_at"] = datetime.now().isoformat()
-
-    if SUPABASE_VALID:
-        try:
-            try:
-                sucesso = _supabase_mutation(
-                    "PATCH",
-                    f"relatorios_estudantes?id=eq.{id_relatorio}",
-                    dados,
-                    "atualizar relatório do estudante"
-                )
-                if sucesso:
-                    _limpar_cache_relatorios()
-                    return True, "supabase"
-            except Exception:
-                dados_sem_extras = dict(dados)
-                dados_sem_extras.pop("escrita_corrida_ultima", None)
-                dados_sem_extras.pop("escrita_corrida_historico", None)
-                if dados_sem_extras != dados:
-                    sucesso = _supabase_mutation(
-                        "PATCH",
-                        f"relatorios_estudantes?id=eq.{id_relatorio}",
-                        dados_sem_extras,
-                        "atualizar relatório do estudante"
-                    )
-                    if sucesso:
-                        _limpar_cache_relatorios()
-                        return True, "supabase"
-                raise
-        except Exception as e:
-            logger.warning(f"Atualizando relatório em base local por indisponibilidade do Supabase: {e}")
-
-    registros = [_padronizar_relatorio_registro(item) for item in _carregar_relatorios_local()]
-    atualizado = False
-    for idx, item in enumerate(registros):
-        if str(item.get("id")) == str(id_relatorio):
-            novo = dict(item)
-            novo.update(dados)
-            registros[idx] = _padronizar_relatorio_registro(novo)
-            atualizado = True
-            break
-    if not atualizado:
-        return False, "local"
-    _salvar_relatorios_local(registros)
-    _limpar_cache_relatorios()
-    return True, "local"
-
-def excluir_relatorio_estudante(id_relatorio) -> tuple[bool, str]:
-    if not id_relatorio:
-        raise ErroValidacao("id", "Informe um relatório válido para exclusão.")
-
-    if SUPABASE_VALID:
-        try:
-            sucesso = _supabase_mutation(
-                "DELETE",
-                f"relatorios_estudantes?id=eq.{id_relatorio}",
-                None,
-                "excluir relatório do estudante"
-            )
-            if sucesso:
-                _limpar_cache_relatorios()
-                return True, "supabase"
-        except Exception as e:
-            logger.warning(f"Excluindo relatório em base local por indisponibilidade do Supabase: {e}")
-
-    registros = _carregar_relatorios_local()
-    restantes = [item for item in registros if str(item.get("id")) != str(id_relatorio)]
-    if len(restantes) == len(registros):
-        return False, "local"
-    _salvar_relatorios_local(restantes)
-    _limpar_cache_relatorios()
-    return True, "local"
-
-    from difflib import SequenceMatcher
-
-
-def _tokens_nome_vinculo(valor: str) -> set:
-    texto = normalizar_texto(valor)
-    partes = [p for p in re.split(r"\s+", texto) if len(p) >= 3]
-    ignorar = {"DOS", "DAS", "DO", "DA", "DE", "E"}
-    return {p for p in partes if p not in ignorar}
-
-
-def _score_nome_vinculo(nome_aluno: str, nome_base: str) -> float:
-    """Score mais tolerante para localizar estudante após atualização da lista oficial.
-
-    A lista da SEDUC pode trazer o nome completo com pequenas diferenças do nome
-    que estava salvo na Tutoria. Por isso usa similaridade + interseção de tokens.
-    """
-    a = normalizar_texto(nome_aluno)
-    b = normalizar_texto(nome_base)
-    if not a or not b:
-        return 0.0
-    if a == b:
-        return 1.0
-    score = SequenceMatcher(None, a, b).ratio()
-    ta = _tokens_nome_vinculo(a)
-    tb = _tokens_nome_vinculo(b)
-    if ta and tb:
-        inter = len(ta & tb)
-        # Reforça quando primeiro e último nome batem, comum em atualização de lista.
-        lista_a = [x for x in a.split() if x not in {"DOS", "DAS", "DO", "DA", "DE", "E"}]
-        lista_b = [x for x in b.split() if x not in {"DOS", "DAS", "DO", "DA", "DE", "E"}]
-        if lista_a and lista_b and lista_a[0] == lista_b[0]:
-            score = max(score, 0.82)
-        if len(lista_a) >= 2 and len(lista_b) >= 2 and lista_a[-1] == lista_b[-1]:
-            score = max(score, 0.84)
-        if inter >= 3:
-            score = max(score, 0.93)
-        elif inter >= 2:
-            score = max(score, 0.88)
-    return float(score)
-
-
-
-def _tokens_nome_vinculo(valor: str) -> set:
-    texto = normalizar_texto(valor)
-    partes = [p for p in re.split(r"\s+", texto) if len(p) >= 3]
-    ignorar = {"DOS", "DAS", "DO", "DA", "DE", "E", "A", "O"}
-    return {p for p in partes if p not in ignorar}
-
-
-def _score_nome_vinculo(nome_aluno: str, nome_base: str) -> float:
-    """Score tolerante para localizar estudante após troca/atualização de lista.
-
-    Evita que pequenas diferenças de grafia impeçam o card de Tutoria/Eletiva
-    no Relatório dos Estudantes.
-    """
-    a = normalizar_texto(nome_aluno)
-    b = normalizar_texto(nome_base)
-    if not a or not b:
-        return 0.0
-    if a == b:
-        return 1.0
-    if len(a) >= 10 and len(b) >= 10 and (a in b or b in a):
-        return 0.96
-    score = SequenceMatcher(None, a, b).ratio()
-    ta = _tokens_nome_vinculo(a)
-    tb = _tokens_nome_vinculo(b)
-    if ta and tb:
-        inter = len(ta & tb)
-        lista_a = [x for x in a.split() if x not in {"DOS", "DAS", "DO", "DA", "DE", "E", "A", "O"}]
-        lista_b = [x for x in b.split() if x not in {"DOS", "DAS", "DO", "DA", "DE", "E", "A", "O"}]
-        if lista_a and lista_b and lista_a[0] == lista_b[0]:
-            score = max(score, 0.82)
-        if len(lista_a) >= 2 and len(lista_b) >= 2 and lista_a[-1] == lista_b[-1]:
-            score = max(score, 0.84)
-        if inter >= 4:
-            score = max(score, 0.96)
-        elif inter >= 3:
-            score = max(score, 0.93)
-        elif inter >= 2:
-            score = max(score, 0.88)
-    return float(score)
-
-
-def _turmas_equivalentes_para_vinculo(turma_a: str, turma_b: str) -> bool:
-    """Compara turma em formatos diferentes: 7C, 7º Ano C, 7 ano c."""
-    a = formatar_turma_eletiva(str(turma_a or "").strip())
-    b = formatar_turma_eletiva(str(turma_b or "").strip())
-    if not a or not b:
-        return True
-    if normalizar_texto(a) == normalizar_texto(b):
-        return True
-    try:
-        if serie_compativel_turma(a, b) or serie_compativel_turma(b, a):
-            return True
-    except Exception:
-        pass
-
-    def extrair(t):
-        txt = normalizar_texto(t)
-        ano = re.search(r"\b([1-9])", txt)
-        letra = re.search(r"ANO\s*([A-Z])|\b([A-Z])\b", txt)
-        letra_val = ""
-        if letra:
-            letra_val = letra.group(1) or letra.group(2) or ""
-        return (ano.group(1) if ano else "", letra_val)
-
-    ea = extrair(a)
-    eb = extrair(b)
-    return ea == eb and all(ea)
-
 
 def _ra_limpo_vinculo(valor) -> str:
     return "".join(ch for ch in str(valor or "") if ch.isdigit())
-
-
-def _candidatos_tutoria_relatorio(tutoria_dict: dict) -> list[dict]:
-    """Une candidatos da Tutoria em memória + Supabase já carregado.
-
-    Não faz nova leitura pesada. Usa somente objetos que já estão carregados no app.
-    """
-    candidatos = []
-    vistos = set()
-
-    def add(tutor, nome, turma, ra):
-        tutor = str(tutor or "").strip()
-        nome = str(nome or "").strip()
-        turma = str(turma or "").strip()
-        ra = _ra_limpo_vinculo(ra)
-        if not tutor or not nome:
-            return
-        chave = (normalizar_texto(tutor), normalizar_texto(nome), turma_para_comparacao(turma), ra)
-        if chave in vistos:
-            return
-        vistos.add(chave)
-        candidatos.append({"tutor": tutor, "nome": nome, "turma": turma, "ra": ra})
-
-    try:
-        for tutor, dados in normalizar_base_tutoria(tutoria_dict).items():
-            alunos = dados.get("alunos", []) if isinstance(dados, dict) else []
-            for item in alunos or []:
-                if isinstance(item, dict):
-                    add(tutor, item.get("nome", ""), item.get("serie", item.get("turma", "")), item.get("ra", ""))
-    except Exception:
-        pass
-
-    try:
-        df_tut = globals().get("df_tutoria_supabase", pd.DataFrame())
-        if isinstance(df_tut, pd.DataFrame) and not df_tut.empty:
-            for _, row in df_tut.iterrows():
-                add(
-                    row.get("professora", row.get("tutor", row.get("responsavel", ""))),
-                    row.get("nome_aluno", row.get("nome", row.get("aluno", ""))),
-                    row.get("serie", row.get("turma", "")),
-                    row.get("ra", row.get("RA", "")),
-                )
-    except Exception:
-        pass
-
-    return candidatos
-
-
-def obter_professor_tutor_do_aluno(
-    nome_aluno: str,
-    turma_aluno: str,
-    ra_aluno: str,
-    tutoria_dict: dict,
-) -> str:
-    """Retorna o tutor do estudante usando RA, nome e turma com busca tolerante.
-
-    Prioridade:
-    1. RA igual.
-    2. Nome igual + turma equivalente.
-    3. Nome parecido dentro da mesma turma.
-    4. Nome muito parecido mesmo sem turma.
-    """
-    nome_norm = normalizar_texto(nome_aluno)
-    ra_norm = _ra_limpo_vinculo(ra_aluno)
-    turma_txt = formatar_turma_eletiva(turma_aluno)
-    if not nome_norm and not ra_norm:
-        return ""
-
-    melhor_tutor_turma = ""
-    melhor_score_turma = 0.0
-    melhor_tutor_sem_turma = ""
-    melhor_score_sem_turma = 0.0
-
-    for cand in _candidatos_tutoria_relatorio(tutoria_dict):
-        tutor = str(cand.get("tutor", "")).strip()
-        if not tutor:
-            continue
-        ra_item = _ra_limpo_vinculo(cand.get("ra", ""))
-        if ra_norm and ra_item and ra_norm == ra_item:
-            return tutor
-
-        item_norm = normalizar_texto(cand.get("nome", ""))
-        if not item_norm or not nome_norm:
-            continue
-        serie_item = formatar_turma_eletiva(cand.get("turma", ""))
-        turma_ok = _turmas_equivalentes_para_vinculo(serie_item, turma_txt)
-        score = _score_nome_vinculo(nome_norm, item_norm)
-
-        if item_norm == nome_norm and turma_ok:
-            return tutor
-        if turma_ok and score > melhor_score_turma:
-            melhor_score_turma = score
-            melhor_tutor_turma = tutor
-        if score > melhor_score_sem_turma:
-            melhor_score_sem_turma = score
-            melhor_tutor_sem_turma = tutor
-
-    if melhor_score_turma >= 0.82:
-        return melhor_tutor_turma
-    if melhor_score_sem_turma >= 0.92:
-        return melhor_tutor_sem_turma
-    return ""
 
 
 def _mesclar_eletivas_para_busca(*fontes: dict) -> dict:
@@ -6536,134 +5236,6 @@ def _mesclar_eletivas_para_busca(*fontes: dict) -> dict:
     return resultado
 
 
-def _candidatos_eletiva_relatorio(eletivas_dict: dict) -> list[dict]:
-    candidatos = []
-    vistos = set()
-
-    def add(prof, nome, turma, ra):
-        prof = str(prof or "").strip()
-        nome = str(nome or "").strip()
-        turma = str(turma or "").strip()
-        ra = _ra_limpo_vinculo(ra)
-        if not prof or not nome:
-            return
-        chave = (normalizar_texto(prof), normalizar_texto(nome), turma_para_comparacao(turma), ra)
-        if chave in vistos:
-            return
-        vistos.add(chave)
-        candidatos.append({"prof": prof, "nome": nome, "turma": turma, "ra": ra})
-
-    try:
-        for prof, alunos in (eletivas_dict or {}).items():
-            for item in alunos or []:
-                if isinstance(item, dict):
-                    add(prof, item.get("nome", item.get("nome_aluno", "")), item.get("serie", item.get("turma", "")), item.get("ra", ""))
-    except Exception:
-        pass
-
-    try:
-        df_el = globals().get("df_eletivas_supabase", pd.DataFrame())
-        if isinstance(df_el, pd.DataFrame) and not df_el.empty:
-            for _, row in df_el.iterrows():
-                add(
-                    row.get("professora", row.get("professor", row.get("responsavel", ""))),
-                    row.get("nome_aluno", row.get("nome", row.get("aluno", ""))),
-                    row.get("serie", row.get("turma", "")),
-                    row.get("ra", row.get("RA", "")),
-                )
-    except Exception:
-        pass
-
-    return candidatos
-
-
-def obter_eletiva_do_aluno(
-    nome_aluno: str,
-    turma_aluno: str,
-    ra_aluno: str,
-    eletivas_dict: dict,
-) -> str:
-    """Retorna a professora de eletiva usando RA, nome e turma equivalente."""
-    nome_norm = normalizar_texto(nome_aluno)
-    ra_norm = _ra_limpo_vinculo(ra_aluno)
-    turma_txt = formatar_turma_eletiva(turma_aluno)
-    if not nome_norm and not ra_norm:
-        return ""
-
-    melhor_prof_turma = ""
-    melhor_score_turma = 0.0
-    melhor_prof_sem_turma = ""
-    melhor_score_sem_turma = 0.0
-
-    for cand in _candidatos_eletiva_relatorio(eletivas_dict):
-        prof = str(cand.get("prof", "")).strip()
-        if not prof:
-            continue
-        ra_item = _ra_limpo_vinculo(cand.get("ra", ""))
-        if ra_norm and ra_item and ra_norm == ra_item:
-            return prof
-
-        item_norm = normalizar_texto(cand.get("nome", ""))
-        if not item_norm or not nome_norm:
-            continue
-        serie_item = formatar_turma_eletiva(cand.get("turma", ""))
-        turma_ok = _turmas_equivalentes_para_vinculo(serie_item, turma_txt)
-        score = _score_nome_vinculo(nome_norm, item_norm)
-
-        if item_norm == nome_norm and turma_ok:
-            return prof
-        if turma_ok and score > melhor_score_turma:
-            melhor_score_turma = score
-            melhor_prof_turma = prof
-        if score > melhor_score_sem_turma:
-            melhor_score_sem_turma = score
-            melhor_prof_sem_turma = prof
-
-    if melhor_score_turma >= 0.82:
-        return melhor_prof_turma
-    if melhor_score_sem_turma >= 0.92:
-        return melhor_prof_sem_turma
-    return ""
-
-
-def gerar_pontos_atencao_automaticos(df_ocorrencias: pd.DataFrame, turma: str, ra: str, aluno: str, data_inicio, data_fim) -> list[str]:
-    if df_ocorrencias.empty:
-        return []
-
-    df_base = df_ocorrencias.copy()
-    if "data" in df_base.columns:
-        df_base["data_ref"] = pd.to_datetime(df_base["data"], format="%d/%m/%Y %H:%M", errors="coerce")
-    else:
-        df_base["data_ref"] = pd.NaT
-
-    data_inicio_ts = pd.Timestamp(data_inicio)
-    data_fim_ts = pd.Timestamp(data_fim) + pd.Timedelta(days=1) - pd.Timedelta(seconds=1)
-
-    filtro = pd.Series([True] * len(df_base))
-    if "turma" in df_base.columns and turma:
-        filtro &= df_base["turma"].astype(str).str.strip() == str(turma).strip()
-    if "ra" in df_base.columns and ra:
-        filtro &= df_base["ra"].astype(str).str.strip() == str(ra).strip()
-    elif "aluno" in df_base.columns and aluno:
-        filtro &= df_base["aluno"].astype(str).str.strip() == str(aluno).strip()
-    if "gravidade" in df_base.columns:
-        filtro &= df_base["gravidade"].astype(str).str.strip().isin(["Grave", "Gravíssima"])
-    if "data_ref" in df_base.columns:
-        filtro &= df_base["data_ref"].between(data_inicio_ts, data_fim_ts, inclusive="both")
-
-    encontrados = []
-    for _, row in df_base[filtro].sort_values("data_ref", ascending=False).iterrows():
-        data_txt = row["data_ref"].strftime("%d/%m/%Y") if pd.notna(row["data_ref"]) else str(row.get("data", "Sem data"))
-        categoria = str(row.get("categoria", "Sem categoria")).strip()
-        gravidade = str(row.get("gravidade", "")).strip()
-        professor = str(row.get("professor", "")).strip()
-        partes = [data_txt, categoria]
-        if gravidade:
-            partes.append(gravidade)
-        if professor:
-            partes.append(f"Prof. {professor}")
-        encontrados.append(" - ".join(partes))
-    return encontrados
 # ======================================================
 # AGENDAMENTO - FUNÇÕES SUPABASE
 # ======================================================
@@ -7701,104 +6273,6 @@ def tratar_dataframe_tutoria_para_impressao(
     df_removidos = pd.concat(removidos, ignore_index=True) if removidos else pd.DataFrame()
     return base.reset_index(drop=True), df_removidos.reset_index(drop=True)
 
-def _indice_alunos_para_atualizar_turmas(df_alunos: pd.DataFrame) -> tuple[dict, dict]:
-    """Monta índices por RA e por nome para atualizar turmas nas listas vinculadas."""
-    base = preparar_base_alunos_ativos_tutoria(df_alunos)
-    por_ra = {}
-    por_nome = {}
-    if base.empty:
-        return por_ra, por_nome
-
-    for _, aluno in base.iterrows():
-        nome = str(aluno.get("nome", "")).strip()
-        turma = formatar_turma_eletiva(str(aluno.get("turma", "")).strip())
-        ra = "".join(ch for ch in str(aluno.get("ra", "")) if ch.isdigit())
-        situacao = str(aluno.get("situacao", "Ativo") or "Ativo").strip()
-        registro = {"nome": nome, "serie": turma, "ra": ra, "situacao": situacao}
-        if ra:
-            por_ra[ra] = registro
-        nome_norm = normalizar_texto(nome)
-        if nome_norm and nome_norm not in por_nome:
-            por_nome[nome_norm] = registro
-    return por_ra, por_nome
-
-def _atualizar_item_lista_com_base(item: dict, por_ra: dict, por_nome: dict) -> bool:
-    """Atualiza nome/turma/RA de um item de eletiva/tutoria a partir da base oficial."""
-    if not isinstance(item, dict):
-        return False
-    ra = "".join(ch for ch in str(item.get("ra", "")) if ch.isdigit())
-    nome_norm = normalizar_texto(item.get("nome", ""))
-    aluno_base = por_ra.get(ra) if ra else None
-    if aluno_base is None and nome_norm:
-        aluno_base = por_nome.get(nome_norm)
-    if aluno_base is None:
-        return False
-
-    mudou = False
-    turma_atual = formatar_turma_eletiva(str(item.get("serie", "")).strip())
-    turma_base = formatar_turma_eletiva(aluno_base.get("serie", ""))
-    if turma_base and turma_para_comparacao(turma_atual) != turma_para_comparacao(turma_base):
-        item["serie"] = turma_base
-        mudou = True
-    if aluno_base.get("ra") and str(item.get("ra", "")).strip() != aluno_base.get("ra"):
-        item["ra"] = aluno_base.get("ra")
-        mudou = True
-    if aluno_base.get("nome") and normalizar_texto(item.get("nome", "")) == nome_norm and str(item.get("nome", "")).strip() != aluno_base.get("nome"):
-        item["nome"] = aluno_base.get("nome")
-        mudou = True
-    if aluno_base.get("situacao") and str(item.get("situacao", "") or "").strip() != aluno_base.get("situacao"):
-        item["situacao"] = aluno_base.get("situacao")
-        mudou = True
-    return mudou
-
-def sincronizar_turmas_listas_com_base(df_alunos_atualizado: pd.DataFrame, origem: str = "base_alunos") -> dict:
-    """
-    Mantém Eletiva e Tutoria com a turma atual da base de alunos.
-    Quando a lista oficial muda a sala do estudante, a sala refletida nas listas também é atualizada.
-    """
-    por_ra, por_nome = _indice_alunos_para_atualizar_turmas(df_alunos_atualizado)
-    stats = {"eletivas": 0, "tutoria": 0}
-    if not por_ra and not por_nome:
-        return stats
-
-    eletivas_base = st.session_state.get("ELETIVAS") or ELETIVAS
-    for professora, alunos in (eletivas_base or {}).items():
-        for item in alunos or []:
-            if _atualizar_item_lista_com_base(item, por_ra, por_nome):
-                stats["eletivas"] += 1
-    st.session_state.ELETIVAS = eletivas_base
-
-    tutoria_base = normalizar_base_tutoria(st.session_state.get("TUTORIA", TUTORIA))
-    for _, dados in tutoria_base.items():
-        for item in dados.get("alunos", []) or []:
-            if _atualizar_item_lista_com_base(item, por_ra, por_nome):
-                stats["tutoria"] += 1
-    st.session_state.TUTORIA = normalizar_base_tutoria(tutoria_base)
-    if stats["tutoria"]:
-        salvar_tutoria_local(st.session_state.TUTORIA)
-
-    if SUPABASE_VALID:
-        try:
-            if stats["eletivas"]:
-                registros_eletivas = converter_eletivas_para_registros(st.session_state.ELETIVAS, origem=f"{origem}_turma_atualizada")
-                _supabase_request("DELETE", "eletivas?id=not.is.null")
-                if registros_eletivas:
-                    _supabase_request("POST", "eletivas", json=registros_eletivas)
-                st.session_state.FONTE_ELETIVAS = "supabase"
-            if stats["tutoria"]:
-                # Nunca apagar todos os vínculos da tutoria para regravar.
-                # Essa rotina apenas acrescenta/mescla vínculos, preservando o que já existe.
-                salvar_tutoria_backup_json_supabase_seguro(st.session_state.TUTORIA, origem=f"{origem}_antes_sync_turmas")
-                ok_tut, msg_tut = sincronizar_tutoria_listas_supabase(st.session_state.TUTORIA)
-                if ok_tut:
-                    st.session_state.FONTE_TUTORIA = "supabase"
-                else:
-                    logger.warning(f"Sincronização segura da tutoria não concluída: {msg_tut}")
-        except Exception as e:
-            logger.warning(f"Não foi possível persistir a atualização de turmas das listas: {e}")
-
-    return stats
-
 ELETIVAS_EXCEL = carregar_eletivas_do_excel(ELETIVAS_ARQUIVO, fallback=ELETIVAS)
 TUTORIA_EXCEL = carregar_tutoria_do_excel(TUTORIA_ARQUIVO, fallback={})
 # ======================================================
@@ -8269,60 +6743,6 @@ def gerar_pdf_estudantes_sem_tutor(contexto: str, df_sem_tutor: pd.DataFrame) ->
     buffer.seek(0)
     return buffer
 
-
-def ler_csv_flexivel(arquivo_upload) -> pd.DataFrame:
-    bruto = arquivo_upload.getvalue()
-    ultimo_erro = None
-    for enc in ("utf-8-sig", "latin-1"):
-        try:
-            texto = bruto.decode(enc)
-            # Tentativa principal: autodetecta delimitador.
-            df = pd.read_csv(StringIO(texto), sep=None, engine="python", dtype=str)
-            if len(df.columns) <= 1:
-                # Fallbacks comuns de exportação escolar.
-                for sep in (";", "\t", ","):
-                    df = pd.read_csv(StringIO(texto), sep=sep, dtype=str)
-                    if len(df.columns) > 1:
-                        break
-            return df
-        except Exception as e:
-            ultimo_erro = e
-    raise ValueError(f"Não foi possível ler o CSV: {ultimo_erro}")
-
-def normalizar_dataframe_importacao(df_import: pd.DataFrame) -> pd.DataFrame:
-    df = df_import.copy()
-    df.columns = [str(c).strip() for c in df.columns]
-    df = df.dropna(how="all")
-    df = df.loc[:, ~df.columns.duplicated()]
-
-    # Quando o cabeçalho real vem na primeira linha de dados (ex.: Unnamed:0, Unnamed:1...).
-    palavras_chave = ("nome", "aluno", "ra")
-    linha_header = None
-    limite = min(len(df), 4)
-    for i in range(limite):
-        vals = [normalizar_texto(v) for v in df.iloc[i].fillna("").astype(str).tolist()]
-        joined = " ".join(vals)
-        if all(p in joined for p in palavras_chave):
-            linha_header = i
-            break
-    if linha_header is not None:
-        novo_header = [str(v).strip() for v in df.iloc[linha_header].fillna("").astype(str).tolist()]
-        df = df.iloc[linha_header + 1:].copy()
-        df.columns = novo_header
-
-    # Remove colunas completamente vazias ou lixo "Unnamed".
-    colunas_validas = []
-    for c in df.columns:
-        serie = df[c].fillna("").astype(str).str.strip()
-        if serie.eq("").all():
-            continue
-        if str(c).strip().lower().startswith("unnamed") and serie.eq("").all():
-            continue
-        colunas_validas.append(c)
-    if colunas_validas:
-        df = df[colunas_validas]
-
-    return df.reset_index(drop=True)
 
 # ======================================================
 # PDF — OCORRÊNCIA
@@ -9239,343 +7659,6 @@ def gerar_pdf_comunicado(
 
     return buffer
 
-def gerar_pdf_relatorio_estudante(registro: dict, df_ocorrencias_aluno: pd.DataFrame) -> BytesIO:
-    """
-    Gera PDF completo do relatório do estudante com:
-    - Cabeçalho da escola (logo se disponível)
-    - Dados do aluno (nome, RA, turma, tutor, eletiva)
-    - Indicadores (frequência, situação, alertas)
-    - Ocorrências graves/gravíssimas no período
-    - Desenvolvimento acadêmico, comportamento, estratégias e pontos de atenção
-    - Assinatura com data de impressão
-    """
-    from reportlab.lib import colors
-    from reportlab.lib.pagesizes import A4
-    from reportlab.platypus import (
-        SimpleDocTemplate, Table, TableStyle, Paragraph,
-        Spacer, HRFlowable, Image
-    )
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.units import cm
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
-
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(
-        buffer,
-        pagesize=A4,
-        rightMargin=1.8 * cm,
-        leftMargin=1.8 * cm,
-        topMargin=1.5 * cm,
-        bottomMargin=1.8 * cm,
-    )
-
-    estilos = getSampleStyleSheet()
-
-    COR_PRIMARIA   = colors.HexColor("#1d4ed8")
-    COR_SECUNDARIA = colors.HexColor("#0f766e")
-    COR_ALERTA     = colors.HexColor("#dc2626")
-    COR_AVISO      = colors.HexColor("#d97706")
-    COR_CINZA_CLR  = colors.HexColor("#f8fafc")
-    COR_BORDA      = colors.HexColor("#e2e8f0")
-    COR_TEXTO      = colors.HexColor("#0f172a")
-    COR_SUBTEXTO   = colors.HexColor("#475569")
-
-    def _estilo(nome, **kwargs):
-        base = kwargs.pop("base", "Normal")
-        estilo = ParagraphStyle(nome, parent=estilos[base], **kwargs)
-        return estilo
-
-    est_titulo    = _estilo("Titulo",    base="Heading1", fontSize=13, textColor=COR_PRIMARIA,
-                            spaceAfter=4, spaceBefore=0, leading=16)
-    est_subtitulo = _estilo("Subtitulo", base="Heading2", fontSize=10, textColor=COR_SECUNDARIA,
-                            spaceAfter=4, spaceBefore=8, leading=13)
-    est_label     = _estilo("Label",     fontSize=8,  textColor=COR_SUBTEXTO,
-                            fontName="Helvetica-Bold", spaceAfter=1, leading=10)
-    est_valor     = _estilo("Valor",     fontSize=9,  textColor=COR_TEXTO,
-                            spaceAfter=2, leading=12)
-    est_corpo     = _estilo("Corpo",     fontSize=9,  textColor=COR_TEXTO,
-                            spaceAfter=4, leading=13)
-    est_rodape    = _estilo("Rodape",    fontSize=7,  textColor=COR_SUBTEXTO,
-                            alignment=TA_CENTER, leading=10)
-    est_centro    = _estilo("Centro",    fontSize=9,  textColor=COR_TEXTO,
-                            alignment=TA_CENTER, leading=12)
-
-    elementos = []
-
-    # Logo / cabeçalho
-    logo_path = os.path.join("assets", "images", "eliane_dantas.png")
-    if os.path.exists(logo_path):
-        try:
-            logo = Image(logo_path, width=15 * cm, height=3.6 * cm)
-            logo.hAlign = "CENTER"
-            elementos.append(logo)
-            elementos.append(Spacer(1, 0.3 * cm))
-        except Exception:
-            elementos.append(Paragraph("E.E. ELIANE APARECIDA DANTAS DA SILVA PROFESSORA - PEI", est_titulo))
-    else:
-        elementos.append(Paragraph("E.E. ELIANE APARECIDA DANTAS DA SILVA PROFESSORA - PEI", est_titulo))
-        elementos.append(Spacer(1, 0.2 * cm))
-
-    elementos.append(HRFlowable(width="100%", thickness=2, color=COR_PRIMARIA, spaceAfter=6))
-    elementos.append(Paragraph("RELATÓRIO DE ACOMPANHAMENTO DO ESTUDANTE", est_titulo))
-    elementos.append(HRFlowable(width="100%", thickness=1, color=COR_BORDA, spaceAfter=8))
-
-    # Dados do aluno
-    aluno           = str(registro.get("aluno", "")).strip()
-    ra              = str(registro.get("ra", "")).strip()
-    turma           = str(registro.get("turma", "")).strip()
-    tutor           = str(registro.get("professor_tutor", "")).strip() or "Não localizado"
-    eletiva         = str(registro.get("eletiva", "")).strip() or "Não localizado"
-    data_inicio     = str(registro.get("data_inicio", "")).strip()
-    data_fim        = str(registro.get("data_fim", "")).strip()
-    try:
-        frequencia = float(registro.get("frequencia_percentual", 100) or 100)
-    except (ValueError, TypeError):
-        frequencia = 100.0
-    situacao        = str(registro.get("situacao_geral", "Em acompanhamento")).strip()
-    coordenador     = str(registro.get("coordenador_sala", "")).strip() or "—"
-    componente      = str(registro.get("componente_curricular", "")).strip() or "—"
-    editor          = str(registro.get("ultima_edicao_por", registro.get("professor_autor", ""))).strip() or "—"
-
-    try:
-        data_ini_fmt = pd.to_datetime(data_inicio, errors="coerce").strftime("%d/%m/%Y")
-    except Exception:
-        data_ini_fmt = data_inicio
-    try:
-        data_fim_fmt = pd.to_datetime(data_fim, errors="coerce").strftime("%d/%m/%Y")
-    except Exception:
-        data_fim_fmt = data_fim
-
-    dados_id = [
-        [Paragraph("<b>Estudante</b>", est_label),    Paragraph(aluno, est_valor),
-         Paragraph("<b>RA</b>", est_label),           Paragraph(ra, est_valor)],
-        [Paragraph("<b>Turma</b>", est_label),        Paragraph(turma, est_valor),
-         Paragraph("<b>Componente</b>", est_label),   Paragraph(componente, est_valor)],
-        [Paragraph("<b>Tutor(a)</b>", est_label),     Paragraph(tutor, est_valor),
-         Paragraph("<b>Eletiva</b>", est_label),      Paragraph(eletiva, est_valor)],
-        [Paragraph("<b>Período</b>", est_label),      Paragraph(f"{data_ini_fmt} a {data_fim_fmt}", est_valor),
-         Paragraph("<b>Coordenador(a)</b>", est_label), Paragraph(coordenador, est_valor)],
-    ]
-
-    tab_id = Table(dados_id, colWidths=[3.2 * cm, 7.3 * cm, 3.2 * cm, 5.3 * cm])
-    tab_id.setStyle(TableStyle([
-        ("BACKGROUND",  (0, 0), (-1, -1), COR_CINZA_CLR),
-        ("BOX",         (0, 0), (-1, -1), 1, COR_BORDA),
-        ("INNERGRID",   (0, 0), (-1, -1), 0.5, COR_BORDA),
-        ("TOPPADDING",  (0, 0), (-1, -1), 5),
-        ("BOTTOMPADDING",(0, 0),(-1, -1), 5),
-        ("LEFTPADDING", (0, 0), (-1, -1), 6),
-        ("RIGHTPADDING",(0, 0), (-1, -1), 6),
-        ("VALIGN",      (0, 0), (-1, -1), "MIDDLE"),
-    ]))
-    elementos.append(tab_id)
-    elementos.append(Spacer(1, 0.4 * cm))
-
-    # Indicadores
-    freq_cor = COR_SECUNDARIA if frequencia >= 75 else COR_AVISO if frequencia >= 60 else COR_ALERTA
-    freq_txt = f"{frequencia:.1f}%"
-
-    total_ocorr = len(df_ocorrencias_aluno) if not df_ocorrencias_aluno.empty else 0
-    graves_count = 0
-    if not df_ocorrencias_aluno.empty and "gravidade" in df_ocorrencias_aluno.columns:
-        try:
-            graves_count = int(df_ocorrencias_aluno["gravidade"].isin(["Grave", "Gravíssima"]).sum())
-        except Exception:
-            graves_count = 0
-
-    alerta_prof = bool(registro.get("indicacao_grave_professor", False))
-
-    dados_ind = [
-        [
-            Paragraph("<b>FREQUÊNCIA</b>", _estilo("L1", fontSize=7, textColor=COR_SUBTEXTO,
-                                                    fontName="Helvetica-Bold", alignment=TA_CENTER)),
-            Paragraph("<b>SITUAÇÃO GERAL</b>", _estilo("L2", fontSize=7, textColor=COR_SUBTEXTO,
-                                                         fontName="Helvetica-Bold", alignment=TA_CENTER)),
-            Paragraph("<b>OCORRÊNCIAS NO PERÍODO</b>", _estilo("L3", fontSize=7, textColor=COR_SUBTEXTO,
-                                                                 fontName="Helvetica-Bold", alignment=TA_CENTER)),
-            Paragraph("<b>ALERTA DO PROFESSOR</b>", _estilo("L4", fontSize=7, textColor=COR_SUBTEXTO,
-                                                              fontName="Helvetica-Bold", alignment=TA_CENTER)),
-        ],
-        [
-            Paragraph(freq_txt, _estilo("V1", fontSize=16, fontName="Helvetica-Bold",
-                                         textColor=freq_cor, alignment=TA_CENTER)),
-            Paragraph(situacao, _estilo("V2", fontSize=9, fontName="Helvetica-Bold",
-                                         textColor=COR_TEXTO, alignment=TA_CENTER)),
-            Paragraph(f"{total_ocorr} ({graves_count} graves)",
-                      _estilo("V3", fontSize=11, fontName="Helvetica-Bold",
-                               textColor=COR_ALERTA if graves_count else COR_TEXTO,
-                               alignment=TA_CENTER)),
-            Paragraph("⚠ SIM" if alerta_prof else "OK",
-                      _estilo("V4", fontSize=11, fontName="Helvetica-Bold",
-                               textColor=COR_ALERTA if alerta_prof else COR_SECUNDARIA,
-                               alignment=TA_CENTER)),
-        ],
-    ]
-
-    tab_ind = Table(dados_ind, colWidths=[4.5 * cm] * 4)
-    tab_ind.setStyle(TableStyle([
-        ("BACKGROUND",  (0, 0), (-1, 0), colors.HexColor("#eff6ff")),
-        ("BACKGROUND",  (0, 1), (-1, 1), colors.white),
-        ("BOX",         (0, 0), (-1, -1), 1, COR_BORDA),
-        ("INNERGRID",   (0, 0), (-1, -1), 0.5, COR_BORDA),
-        ("TOPPADDING",  (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING",(0, 0),(-1, -1), 6),
-        ("VALIGN",      (0, 0), (-1, -1), "MIDDLE"),
-    ]))
-    elementos.append(tab_ind)
-    elementos.append(Spacer(1, 0.5 * cm))
-
-    # Seções de texto
-    def _secao(titulo: str, conteudo: str, cor_titulo=COR_PRIMARIA):
-        if not conteudo or not str(conteudo).strip():
-            return
-        elementos.append(HRFlowable(width="100%", thickness=1, color=COR_BORDA, spaceAfter=4))
-        elementos.append(Paragraph(titulo, _estilo(
-            f"sec_{titulo[:8]}", base="Heading2",
-            fontSize=9, textColor=cor_titulo, fontName="Helvetica-Bold",
-            spaceAfter=3, spaceBefore=4, leading=12,
-        )))
-        for linha in str(conteudo).strip().splitlines():
-            linha = linha.strip()
-            if linha:
-                elementos.append(Paragraph(linha.replace("\n", "<br/>"), est_corpo))
-        elementos.append(Spacer(1, 0.15 * cm))
-
-    _secao("📚 Desenvolvimento Acadêmico",
-           registro.get("desenvolvimento_academico", ""))
-    _secao("🧠 Observações Comportamentais e Socioemocionais",
-           registro.get("observacoes_comportamentais", ""))
-    _secao("🛠️ Estratégias e Encaminhamentos",
-           registro.get("estrategias_adotadas", ""))
-    _secao("🔎 Pontos de Atenção Complementares",
-           registro.get("pontos_atencao", ""))
-    _secao("📝 Escrita Corrida do Acompanhamento",
-           registro.get("escrita_corrida_ultima", ""))
-    _secao("📅 Histórico de Escritas Corridas",
-           registro.get("escrita_corrida_historico", ""))
-
-    if alerta_prof and str(registro.get("descricao_ponto_grave", "")).strip():
-        _secao("⚠ Ponto Grave Sinalizado pelo Professor",
-               registro.get("descricao_ponto_grave", ""),
-               cor_titulo=COR_ALERTA)
-
-    # Pontos automáticos
-    pontos_auto = registro.get("pontos_atencao_automaticos", [])
-    if isinstance(pontos_auto, list) and pontos_auto:
-        elementos.append(HRFlowable(width="100%", thickness=1, color=COR_BORDA, spaceAfter=4))
-        elementos.append(Paragraph(
-            "🚨 Ocorrências Graves/Gravíssimas no Período",
-            _estilo("sec_auto", base="Heading2", fontSize=9, textColor=COR_ALERTA,
-                    fontName="Helvetica-Bold", spaceAfter=3, spaceBefore=4, leading=12),
-        ))
-        for item in pontos_auto:
-            elementos.append(Paragraph(f"• {item}", est_corpo))
-        elementos.append(Spacer(1, 0.15 * cm))
-
-    # Histórico de ocorrências
-    if not df_ocorrencias_aluno.empty:
-        elementos.append(HRFlowable(width="100%", thickness=1, color=COR_BORDA, spaceAfter=4))
-        elementos.append(Paragraph(
-            "📋 Histórico de Ocorrências no Período",
-            _estilo("sec_ocorr", base="Heading2", fontSize=9, textColor=COR_PRIMARIA,
-                    fontName="Helvetica-Bold", spaceAfter=4, spaceBefore=4, leading=12),
-        ))
-
-        cabecalho_ocorr = [
-            Paragraph("<b>Data</b>", _estilo("th1", fontSize=8, fontName="Helvetica-Bold",
-                                              textColor=colors.white, alignment=TA_CENTER)),
-            Paragraph("<b>Categoria</b>", _estilo("th2", fontSize=8, fontName="Helvetica-Bold",
-                                                    textColor=colors.white)),
-            Paragraph("<b>Gravidade</b>", _estilo("th3", fontSize=8, fontName="Helvetica-Bold",
-                                                    textColor=colors.white, alignment=TA_CENTER)),
-            Paragraph("<b>Professor</b>", _estilo("th4", fontSize=8, fontName="Helvetica-Bold",
-                                                    textColor=colors.white)),
-        ]
-        linhas_ocorr = [cabecalho_ocorr]
-
-        df_sorted = df_ocorrencias_aluno.copy()
-        if "data" in df_sorted.columns:
-            df_sorted["_dt"] = pd.to_datetime(df_sorted["data"], format="%d/%m/%Y %H:%M", errors="coerce")
-            df_sorted = df_sorted.sort_values("_dt", ascending=False).head(15)
-        else:
-            df_sorted = df_sorted.head(15)
-
-        for _, row in df_sorted.iterrows():
-            grav = str(row.get("gravidade", "")).strip()
-            grav_cor = {
-                "Gravíssima": COR_ALERTA,
-                "Grave":      COR_AVISO,
-                "Média":      colors.HexColor("#0891b2"),
-                "Leve":       COR_SECUNDARIA,
-            }.get(grav, COR_TEXTO)
-
-            data_str = str(row.get("data", ""))
-            if " " in data_str:
-                data_str = data_str.split()[0]
-
-            linhas_ocorr.append([
-                Paragraph(data_str, _estilo(f"td_d{_}", fontSize=8, alignment=TA_CENTER)),
-                Paragraph(str(row.get("categoria", ""))[:60], _estilo(f"td_c{_}", fontSize=8)),
-                Paragraph(grav, _estilo(f"td_g{_}", fontSize=8, textColor=grav_cor,
-                                         fontName="Helvetica-Bold", alignment=TA_CENTER)),
-                Paragraph(str(row.get("professor", ""))[:30], _estilo(f"td_p{_}", fontSize=8)),
-            ])
-
-        tab_ocorr = Table(linhas_ocorr, colWidths=[2.8 * cm, 7.5 * cm, 2.5 * cm, 5.2 * cm],
-                          repeatRows=1)
-        tab_ocorr.setStyle(TableStyle([
-            ("BACKGROUND",   (0, 0), (-1, 0), COR_PRIMARIA),
-            ("TEXTCOLOR",    (0, 0), (-1, 0), colors.white),
-            ("FONTNAME",     (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE",     (0, 0), (-1, 0), 8),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, COR_CINZA_CLR]),
-            ("BOX",          (0, 0), (-1, -1), 1, COR_BORDA),
-            ("INNERGRID",    (0, 0), (-1, -1), 0.3, COR_BORDA),
-            ("TOPPADDING",   (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING",(0, 0), (-1, -1), 4),
-            ("LEFTPADDING",  (0, 0), (-1, -1), 5),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 5),
-            ("VALIGN",       (0, 0), (-1, -1), "MIDDLE"),
-        ]))
-        elementos.append(tab_ocorr)
-        if len(df_ocorrencias_aluno) > 15:
-            elementos.append(Paragraph(
-                f"* Exibindo as 15 mais recentes de {len(df_ocorrencias_aluno)} ocorrências no período.",
-                _estilo("nota", fontSize=7, textColor=COR_SUBTEXTO),
-            ))
-        elementos.append(Spacer(1, 0.4 * cm))
-
-    # Assinaturas e rodapé
-    elementos.append(Spacer(1, 0.6 * cm))
-    elementos.append(HRFlowable(width="100%", thickness=1, color=COR_BORDA, spaceAfter=6))
-
-    dados_assinatura = [
-        [
-            Paragraph("_______________________________\nProfessor(a) Responsável\n" + editor,
-                       _estilo("ass1", fontSize=8, alignment=TA_CENTER, leading=12)),
-            Paragraph("_______________________________\nCoordenador(a) de Sala\n" + coordenador,
-                       _estilo("ass2", fontSize=8, alignment=TA_CENTER, leading=12)),
-            Paragraph("_______________________________\nDiretor(a) / Gestão\n ",
-                       _estilo("ass3", fontSize=8, alignment=TA_CENTER, leading=12)),
-        ]
-    ]
-    tab_ass = Table(dados_assinatura, colWidths=[6 * cm, 6 * cm, 6 * cm])
-    tab_ass.setStyle(TableStyle([
-        ("ALIGN",      (0, 0), (-1, -1), "CENTER"),
-        ("TOPPADDING", (0, 0), (-1, -1), 4),
-        ("BOTTOMPADDING",(0,0),(-1,-1), 4),
-    ]))
-    elementos.append(tab_ass)
-    elementos.append(Spacer(1, 0.3 * cm))
-    elementos.append(Paragraph(
-        f"Documento gerado pelo Sistema Conviva 179 em {datetime.now().strftime('%d/%m/%Y às %H:%M')} — "
-        f"E.E. ELIANE APARECIDA DANTAS DA SILVA PROFESSORA - PEI",
-        est_rodape,
-    ))
-
-    doc.build(elementos)
-    buffer.seek(0)
-    return buffer
 # ======================================================
 # SESSION STATE — INICIALIZAÇÃO (CORRIGIDO)
 # ======================================================
@@ -9741,7 +7824,7 @@ ELETIVAS = st.session_state.ELETIVAS
 FONTE_ELETIVAS = st.session_state.FONTE_ELETIVAS
 try:
     # Proteção: se a sessão ficou com Eletivas vazias, mas o Supabase trouxe dados,
-    # recarrega a base para os cards do Relatório dos Estudantes não ficarem zerados.
+    # recarrega a base para os cards não ficarem zerados.
     if isinstance(df_eletivas_supabase, pd.DataFrame) and not df_eletivas_supabase.empty:
         total_eletivas_sessao = sum(len(v or []) for v in (ELETIVAS or {}).values()) if isinstance(ELETIVAS, dict) else 0
         if total_eletivas_sessao == 0:
@@ -9844,24 +7927,16 @@ st.session_state.TUTORIA = TUTORIA
 FONTE_TUTORIA = st.session_state.FONTE_TUTORIA
 ROTAS_MENU_SUPORTADAS = {
     normalizar_texto("🏠 Dashboard"),
-    normalizar_texto("📝 Registrar Ocorrência"),
-    normalizar_texto("🧾 Relatório dos Estudantes"),
-    normalizar_texto("🏛️ Conselho"),
-    normalizar_texto("🏆 Prova Paulista"),
-    normalizar_texto("📋 Histórico de Ocorrências"),
     normalizar_texto("📄 Comunicado aos Pais"),
-    normalizar_texto("👥 Alunos e Turmas"),
     normalizar_texto("👨‍🏫 Cadastrar Professores"),
     normalizar_texto("👤 Cadastrar Assinaturas"),
     normalizar_texto("🎨 Eletiva"),
     normalizar_texto("🫂 Tutoria"),
-    normalizar_texto("🧾 Lista Provisória de Tutoria"),
     normalizar_texto("📊 Gráficos e Indicadores"),
     normalizar_texto("🖨️ Imprimir PDF"),
     normalizar_texto("🏫 Mapa da Sala"),
     normalizar_texto("🗺️ Mapão"),
     normalizar_texto("📅 Agendamento de Espaços"),
-    normalizar_texto("👨‍👩‍👧 Portal do Responsável"),
     normalizar_texto("💾 Backups"),
 }
 PAGINAS_MENU_ATIVAS = {normalizar_texto(f"{item['icone']} {item['nome']}") for item in menu_items}
@@ -9878,1052 +7953,6 @@ exibir_gamificacao_sidebar()
 exibir_assistente_sidebar()
 
 
-# ======================================================
-# CONSELHO DE CLASSE — TABELA + PDF ORGANIZADO
-# ======================================================
-COLUNAS_CONSELHO_PADRAO = [
-    "Nº", "Estudante", "Freq.", "Part. PP", "Acertos PP", "Comp.",
-    "Prova interna", "Dificuldades", "Recomendações"
-]
-
-
-def _normalizar_chave_conselho(valor: str) -> str:
-    texto = normalizar_texto(str(valor or ""))
-    texto = texto.replace("%", " PERCENTUAL ")
-    texto = re.sub(r"[^A-Z0-9 ]+", " ", texto)
-    return re.sub(r"\s+", " ", texto).strip()
-
-
-def _limpar_valor_conselho(valor) -> str:
-    if valor is None:
-        return ""
-    try:
-        if pd.isna(valor):
-            return ""
-    except Exception:
-        pass
-    if isinstance(valor, float):
-        if valor.is_integer():
-            return str(int(valor))
-        return f"{valor:.1f}".replace(".", ",")
-    texto = str(valor).strip()
-    texto = re.sub(r"\s+", " ", texto)
-    return texto
-
-
-def _promover_cabecalho_conselho(df: pd.DataFrame) -> pd.DataFrame:
-    """Tenta localizar a linha de cabeçalho quando o Excel vem de conversão/PDF."""
-    if df is None or df.empty:
-        return pd.DataFrame(columns=COLUNAS_CONSELHO_PADRAO)
-    df = df.dropna(axis=0, how="all").dropna(axis=1, how="all").copy()
-    if df.empty:
-        return pd.DataFrame(columns=COLUNAS_CONSELHO_PADRAO)
-
-    nomes_colunas = " ".join(_normalizar_chave_conselho(c) for c in df.columns)
-    if "ESTUDANTE" in nomes_colunas or "ALUNO" in nomes_colunas:
-        return df
-
-    limite = min(len(df), 12)
-    for idx in range(limite):
-        linha = " ".join(_normalizar_chave_conselho(v) for v in df.iloc[idx].tolist())
-        if any(chave in linha for chave in ["ESTUDANTE", "ALUNO", "FREQ", "RECOMENDACOES", "DIFICULDADES"]):
-            novo = df.iloc[idx + 1:].copy()
-            novo.columns = [str(v).strip() if str(v).strip() else f"COL_{i+1}" for i, v in enumerate(df.iloc[idx].tolist())]
-            return novo.dropna(axis=0, how="all").dropna(axis=1, how="all")
-    return df
-
-
-def _mapear_colunas_conselho(df: pd.DataFrame) -> pd.DataFrame:
-    """Converte qualquer planilha parecida para as colunas usadas na ata/PDF."""
-    if df is None or df.empty:
-        return pd.DataFrame(columns=COLUNAS_CONSELHO_PADRAO)
-
-    df = _promover_cabecalho_conselho(df)
-    if df.empty:
-        return pd.DataFrame(columns=COLUNAS_CONSELHO_PADRAO)
-
-    mapa = {}
-    for col in df.columns:
-        n = _normalizar_chave_conselho(col)
-        if any(x in n for x in ["N ", "NUM", "NUMERO", "ITEM"]):
-            mapa.setdefault("Nº", col)
-        elif any(x in n for x in ["ESTUDANTE", "ALUNO", "NOME"]):
-            mapa.setdefault("Estudante", col)
-        elif "FREQ" in n or "FREQUENCIA" in n:
-            mapa.setdefault("Freq.", col)
-        elif "PART" in n and "PP" in n:
-            mapa.setdefault("Part. PP", col)
-        elif any(x in n for x in ["ACERTO", "ACERTOS"]):
-            mapa.setdefault("Acertos PP", col)
-        elif any(x in n for x in ["COMP", "COMPONENTE", "COMPONENTES"]):
-            mapa.setdefault("Comp.", col)
-        elif "PROVA" in n or "INTERNA" in n:
-            mapa.setdefault("Prova interna", col)
-        elif any(x in n for x in ["DIFIC", "DIFICULDADE"]):
-            mapa.setdefault("Dificuldades", col)
-        elif any(x in n for x in ["RECOM", "ENCAM", "ORIENT"]):
-            mapa.setdefault("Recomendações", col)
-
-    saida = pd.DataFrame()
-    usadas = set()
-    for padrao in COLUNAS_CONSELHO_PADRAO:
-        col_origem = mapa.get(padrao)
-        if col_origem is not None and col_origem not in usadas:
-            saida[padrao] = df[col_origem].apply(_limpar_valor_conselho)
-            usadas.add(col_origem)
-        else:
-            saida[padrao] = ""
-
-    # Se não localizou estudante, usa a segunda coluna como fallback.
-    if saida["Estudante"].astype(str).str.strip().eq("").all() and len(df.columns) >= 2:
-        saida["Estudante"] = df.iloc[:, 1].apply(_limpar_valor_conselho)
-    if saida["Nº"].astype(str).str.strip().eq("").all():
-        saida["Nº"] = [str(i + 1) for i in range(len(saida))]
-
-    saida = saida[saida["Estudante"].astype(str).str.strip().ne("")].copy()
-    saida.reset_index(drop=True, inplace=True)
-    return saida
-
-
-def _carregar_excel_conselho(arquivo_ou_url) -> pd.DataFrame:
-    try:
-        return _mapear_colunas_conselho(pd.read_excel(arquivo_ou_url, dtype=str))
-    except ImportError as exc:
-        raise RuntimeError("Para ler .xlsx no Streamlit Cloud, inclua openpyxl no requirements.txt.") from exc
-    except Exception as exc:
-        raise RuntimeError(f"Não foi possível ler a planilha: {exc}") from exc
-
-
-def _quebrar_texto_conselho(texto: str, limite: int = 420) -> str:
-    texto = _limpar_valor_conselho(texto)
-    if len(texto) <= limite:
-        return texto
-    return texto[: limite - 3].rstrip() + "..."
-
-
-def _altura_linha_conselho(linha: list, larguras_cm: list) -> float:
-    """Calcula altura aproximada para evitar células apertadas no PDF."""
-    max_linhas = 1
-    for valor, largura in zip(linha, larguras_cm):
-        texto = str(valor or "")
-        chars_por_linha = max(8, int(largura * 4.7))
-        linhas = max(1, (len(texto) // chars_por_linha) + 1)
-        max_linhas = max(max_linhas, linhas)
-    return min(max(0.82 * cm, (0.31 * cm) * max_linhas + 0.28 * cm), 3.05 * cm)
-
-
-def gerar_pdf_conselho_classe(df_conselho: pd.DataFrame, turma: str, bimestre: str, ano_letivo: str, data_conselho, observacoes: str = "") -> BytesIO:
-    """Gera PDF no padrão da Ata do Conselho, com células ajustadas e repetição de cabeçalho."""
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
-
-    df_pdf = _mapear_colunas_conselho(df_conselho).copy()
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(
-        buffer,
-        pagesize=landscape(A4),
-        rightMargin=0.85 * cm,
-        leftMargin=0.85 * cm,
-        topMargin=0.75 * cm,
-        bottomMargin=0.75 * cm,
-    )
-
-    styles = getSampleStyleSheet()
-    titulo = ParagraphStyle(
-        "ConselhoTitulo",
-        parent=styles["Title"],
-        fontName="Helvetica-Bold",
-        fontSize=13,
-        leading=15,
-        alignment=TA_CENTER,
-        textColor=colors.HexColor("#2b2140"),
-        spaceAfter=4,
-    )
-    subtitulo = ParagraphStyle(
-        "ConselhoSubtitulo",
-        parent=styles["Normal"],
-        fontName="Helvetica-Bold",
-        fontSize=8,
-        leading=10,
-        alignment=TA_CENTER,
-        textColor=colors.HexColor("#23304a"),
-    )
-    texto = ParagraphStyle(
-        "ConselhoTexto",
-        parent=styles["Normal"],
-        fontName="Helvetica",
-        fontSize=7,
-        leading=8.2,
-        alignment=TA_LEFT,
-        textColor=colors.HexColor("#111827"),
-    )
-    texto_centro = ParagraphStyle(
-        "ConselhoTextoCentro",
-        parent=texto,
-        alignment=TA_CENTER,
-    )
-    header = ParagraphStyle(
-        "ConselhoHeader",
-        parent=texto_centro,
-        fontName="Helvetica-Bold",
-        fontSize=6.6,
-        leading=7.4,
-        textColor=colors.HexColor("#2b2140"),
-    )
-    pequeno = ParagraphStyle(
-        "ConselhoPequeno",
-        parent=styles["Normal"],
-        fontName="Helvetica",
-        fontSize=6.4,
-        leading=7.4,
-        alignment=TA_CENTER,
-        textColor=colors.HexColor("#111827"),
-    )
-
-    data_txt = ""
-    try:
-        data_txt = pd.to_datetime(data_conselho).strftime("%Y-%m-%d")
-    except Exception:
-        data_txt = str(data_conselho or "")
-
-    story = []
-    story.append(Paragraph("GOVERNO DO ESTADO DE SÃO PAULO", subtitulo))
-    story.append(Paragraph("SECRETARIA DE ESTADO DA EDUCAÇÃO • UNIDADE REGIONAL DE ENSINO DE SUZANO - SP", subtitulo))
-    story.append(Paragraph("E.E. PROFª ELIANE AP. DANTAS DA SILVA • Programa Ensino Integral - PEI", subtitulo))
-    story.append(Paragraph(f"{ESCOLA_ENDERECO} | Fone: {ESCOLA_TELEFONE} | e-mail: {ESCOLA_EMAIL}", pequeno))
-    story.append(Spacer(1, 0.18 * cm))
-    story.append(Paragraph("CONSELHO DE CLASSE E SÉRIE PARTICIPATIVO", titulo))
-    story.append(Paragraph(f"Turma: {html.escape(str(turma))} | {html.escape(str(bimestre))} | Ano letivo: {html.escape(str(ano_letivo))} | Data: {html.escape(str(data_txt))}", subtitulo))
-    story.append(Spacer(1, 0.18 * cm))
-    intro = "Reuniram-se a equipe gestora, professores e responsáveis pelo acompanhamento pedagógico para procederem ao Conselho de Classe da turma, registrando evidências, pontos de atenção, encaminhamentos e intervenções pedagógicas."
-    story.append(Paragraph(intro, texto))
-    story.append(Spacer(1, 0.18 * cm))
-    story.append(Paragraph("<b>ATA E RENDIMENTO DOS ESTUDANTES</b>", ParagraphStyle("SecaoConselho", parent=texto, fontName="Helvetica-Bold", fontSize=9, leading=11, textColor=colors.HexColor("#2b2140"))))
-
-    colunas = COLUNAS_CONSELHO_PADRAO
-    larguras_cm = [0.75, 4.15, 1.05, 1.15, 1.25, 3.25, 1.65, 5.35, 6.45]
-    col_widths = [x * cm for x in larguras_cm]
-
-    dados = [[Paragraph(c, header) for c in colunas]]
-    row_heights = [0.64 * cm]
-
-    if df_pdf.empty:
-        df_pdf = pd.DataFrame([{c: "" for c in colunas}])
-        df_pdf.loc[0, "Estudante"] = "Sem estudantes carregados"
-
-    for _, row in df_pdf.iterrows():
-        linha_texto = [_quebrar_texto_conselho(row.get(c, ""), 520 if c in ["Dificuldades", "Recomendações"] else 280) for c in colunas]
-        linha_pdf = []
-        for c, valor in zip(colunas, linha_texto):
-            estilo = texto_centro if c in ["Nº", "Freq.", "Part. PP", "Acertos PP", "Prova interna"] else texto
-            linha_pdf.append(Paragraph(html.escape(str(valor)).replace("\n", "<br/>"), estilo))
-        dados.append(linha_pdf)
-        row_heights.append(_altura_linha_conselho(linha_texto, larguras_cm))
-
-    tabela = Table(dados, colWidths=col_widths, rowHeights=row_heights, repeatRows=1, splitByRow=1)
-    tabela.setStyle(TableStyle([
-        ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#f3e8ff")),
-        ("TEXTCOLOR", (0, 0), (-1, 0), colors.HexColor("#2b2140")),
-        ("GRID", (0, 0), (-1, -1), 0.45, colors.HexColor("#d8b4fe")),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("ALIGN", (0, 0), (0, -1), "CENTER"),
-        ("ALIGN", (2, 1), (4, -1), "CENTER"),
-        ("ALIGN", (6, 1), (6, -1), "CENTER"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 3),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 3),
-        ("TOPPADDING", (0, 0), (-1, -1), 3),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#fbf7ff")]),
-    ]))
-    story.append(tabela)
-
-    if str(observacoes or "").strip():
-        story.append(Spacer(1, 0.22 * cm))
-        story.append(Paragraph("<b>Observações gerais</b>", ParagraphStyle("ObsTituloConselho", parent=texto, fontName="Helvetica-Bold", fontSize=8, leading=10)))
-        story.append(Paragraph(html.escape(str(observacoes)).replace("\n", "<br/>"), texto))
-
-    story.append(Spacer(1, 0.45 * cm))
-    assinaturas = Table([
-        [Paragraph("_________________________________________<br/>Professor(a) Coordenador(a)", texto_centro),
-         Paragraph("_________________________________________<br/>Gestão Escolar", texto_centro),
-         Paragraph("_________________________________________<br/>Professor(a)/Tutor(a)", texto_centro)]
-    ], colWidths=[8.5 * cm, 8.5 * cm, 8.5 * cm])
-    assinaturas.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP")]))
-    story.append(assinaturas)
-
-    doc.build(story)
-    buffer.seek(0)
-    return buffer
-
-
-
-
-# ======================================================
-# CONSELHO — DOCUMENTOS RESTAURADOS + MODELO ONLINE
-# ======================================================
-COMPONENTES_CONSELHO_PADRAO = [
-    "Arte", "Biologia", "Ciências", "Educação Financeira", "Educação Física", "Eletiva",
-    "Filosofia", "Física", "Geografia", "História", "Língua Inglesa", "Língua Portuguesa",
-    "Matemática", "Orientação de Estudos - Língua Portuguesa", "Orientação de Estudos - Matemática",
-    "Projeto de Vida", "Química", "Redação e Leitura", "Tecnologia e Inovação", "Sociologia",
-    "Educação Especial", "CGPG", "Vice-diretora ou Diretor"
-]
-
-DIFICULDADES_CONSELHO = {
-    "1": "Precisa ser estimulado ou auxiliado nas atividades",
-    "2": "Falta assiduidade",
-    "3": "Não faz trabalhos e atividades propostas",
-    "4": "Apresenta indisciplina",
-    "5": "Não realiza as atividades em sala de aula / desinteresse",
-    "6": "Apresenta dificuldade na aprendizagem",
-}
-
-RECOMENDACOES_CONSELHO = {
-    "7": "Diálogo com o estudante e os responsáveis, estimulando aos estudos",
-    "8": "Estimular a participação em sala de aula",
-    "9": "Orientar quanto ao comportamento inadequado",
-    "10": "Recuperação e reforço de objetos do conhecimento não assimilados",
-    "11": "Acompanhamento familiar",
-    "12": "Estudo intensivo em casa e estímulo à participação em sala de aula",
-}
-
-COLUNAS_CONSELHO_ONLINE = [
-    "Nº", "Estudante", "Frequência (%)", "Prova Paulista 1", "Prova Paulista 2", "Prova interna",
-    "Notas abaixo de cinco", "Dificuldade 1", "Dificuldade 2", "Dificuldade 3", "Dificuldade 4", "Dificuldade 5", "Dificuldade 6",
-    "Recomendação 7", "Recomendação 8", "Recomendação 9", "Recomendação 10", "Recomendação 11", "Recomendação 12",
-    "Observações / encaminhamentos"
-]
-
-PROTOCOLO_PEC_ITENS = [
-    "Há evidência de análise das aprendizagens com coerência entre as notas dos estudantes e as habilidades desenvolvidas e/ou em desenvolvimento?",
-    "Há evidência dos registros dos professores referentes à aprendizagem dos estudantes?",
-    "Há evidência da retomada do resultado dos conselhos anteriores?",
-    "Há evidências do trabalho com as competências socioemocionais?",
-    "Há evidências da reflexão do grupo sobre o trabalho realizado nas modalidades da educação inclusiva?",
-    "Há evidências da participação ativa e organizada dos estudantes representantes de turma?",
-    "Há evidências de estratégias/procedimentos que poderão potencializar os estudantes com o conhecimento e as habilidades necessárias a partir da utilização do material digital?",
-    "Há evidências da reflexão do impacto do trabalho com as plataformas educacionais na aprendizagem dos estudantes?",
-    "Há evidências da análise do resultado do trabalho de busca ativa/frequência e encaminhamentos?",
-    "Há evidências da reflexão sobre os instrumentos avaliativos para fechamento das notas?",
-    "Há evidências da reflexão sobre os critérios avaliativos para composição das notas?",
-    "Há evidência de análise, avaliação ou reflexão de metodologia e estratégias com recondução das práticas?",
-    "Há evidências de organização e encaminhamentos com estratégias de aprofundamento, recuperação ou reforço de aprendizagem?",
-    "Há evidências do uso de instrumento de planejamento como Guia de Aprendizagem e Planos de Ensino como parâmetro para a avaliação no conselho?",
-    "Para PEI: há evidências da análise, avaliação ou reflexão dos princípios e premissas do Programa de Ensino Integral?",
-]
-
-
-def _df_protocolo_pec_padrao() -> pd.DataFrame:
-    return pd.DataFrame({
-        "Nº": list(range(1, len(PROTOCOLO_PEC_ITENS) + 1)),
-        "Elementos do Conselho": PROTOCOLO_PEC_ITENS,
-        "Situação": ["" for _ in PROTOCOLO_PEC_ITENS],
-        "Observações": ["" for _ in PROTOCOLO_PEC_ITENS],
-    })
-
-
-def _df_focos_atencao_padrao() -> pd.DataFrame:
-    return pd.DataFrame(columns=["Série", "Estudante", "Frequência (%)", "Notas abaixo de cinco", "Presença/Ciência", "Encaminhamento"])
-
-
-def _df_assinaturas_conselho_padrao() -> pd.DataFrame:
-    return pd.DataFrame({"Componentes Curriculares / Função": COMPONENTES_CONSELHO_PADRAO, "Assinatura": ["" for _ in COMPONENTES_CONSELHO_PADRAO]})
-
-
-def _criar_modelo_conselho_online(qtd_linhas: int = 30) -> pd.DataFrame:
-    linhas = []
-    for i in range(qtd_linhas):
-        item = {c: "" for c in COLUNAS_CONSELHO_ONLINE}
-        item["Nº"] = str(i + 1)
-        linhas.append(item)
-    return pd.DataFrame(linhas)
-
-
-def _montar_modelo_conselho_por_turma(turma: str, bimestre: str, ano_letivo: str) -> pd.DataFrame:
-    turma_fmt = formatar_turma_eletiva(turma)
-    alunos_base = pd.DataFrame()
-    try:
-        if "df_alunos" in globals() and isinstance(df_alunos, pd.DataFrame):
-            alunos_base = df_alunos.copy()
-    except Exception:
-        alunos_base = pd.DataFrame()
-    if alunos_base.empty or "nome" not in alunos_base.columns:
-        return _criar_modelo_conselho_online(30)
-
-    if "turma" not in alunos_base.columns:
-        alunos_base["turma"] = ""
-    alunos_base["turma_fmt"] = alunos_base["turma"].astype(str).apply(formatar_turma_eletiva)
-    alunos_base = alunos_base[alunos_base["turma_fmt"] == turma_fmt].copy()
-    alunos_base = alunos_base.sort_values("nome", key=lambda s: s.map(normalizar_texto), kind="stable").reset_index(drop=True)
-
-    pp = _normalizar_dataframe_prova_paulista(_carregar_prova_paulista_local())
-    if not pp.empty:
-        pp = pp[(pp["Turma"].astype(str).apply(formatar_turma_eletiva) == turma_fmt)]
-        if bimestre:
-            pp = pp[pp["Bimestre"].astype(str).str.strip().eq(str(bimestre).strip()) | pp["Bimestre"].astype(str).str.strip().eq("")]
-        if ano_letivo:
-            pp = pp[pp["Ano letivo"].astype(str).str.strip().eq(str(ano_letivo).strip()) | pp["Ano letivo"].astype(str).str.strip().eq("")]
-
-    mapao = _normalizar_dataframe_mapao(_carregar_mapao_local())
-    if not mapao.empty:
-        mapao = mapao[(mapao["Turma"].astype(str).apply(formatar_turma_eletiva) == turma_fmt)]
-        if bimestre:
-            mapao = mapao[mapao["Bimestre"].astype(str).str.strip().eq(str(bimestre).strip()) | mapao["Bimestre"].astype(str).str.strip().eq("")]
-        if ano_letivo:
-            mapao = mapao[mapao["Ano letivo"].astype(str).str.strip().eq(str(ano_letivo).strip()) | mapao["Ano letivo"].astype(str).str.strip().eq("")]
-
-    def _linha_por_aluno(nome: str, ra: str, idx: int) -> dict:
-        nome_norm = normalizar_texto(nome)
-        ra_norm = "".join(ch for ch in str(ra or "") if ch.isdigit())
-        linha = {c: "" for c in COLUNAS_CONSELHO_ONLINE}
-        linha["Nº"] = str(idx + 1)
-        linha["Estudante"] = nome
-
-        if not pp.empty:
-            cand = pp[pp["RA"].astype(str).str.replace(r"\D", "", regex=True).eq(ra_norm)] if ra_norm else pd.DataFrame()
-            if cand.empty:
-                cand = pp[pp["Estudante"].astype(str).map(normalizar_texto).eq(nome_norm)]
-            if not cand.empty:
-                row = cand.iloc[-1]
-                acertos = row.get("Acertos", "")
-                linha["Prova Paulista 1"] = f"{float(acertos):.1f}%".replace(".0%", "%") if pd.notna(acertos) and str(acertos) != "" else ""
-
-        if not mapao.empty:
-            cand_m = mapao[mapao["Estudante"].astype(str).map(normalizar_texto).eq(nome_norm)]
-            if not cand_m.empty:
-                row_m = cand_m.iloc[-1]
-                freq = row_m.get("Frequência (%)", "")
-                linha["Frequência (%)"] = f"{float(freq):.1f}%".replace(".0%", "%") if pd.notna(freq) and str(freq) != "" else ""
-                linha["Notas abaixo de cinco"] = row_m.get("Notas abaixo de cinco", "")
-        return linha
-
-    linhas = []
-    for idx, aluno in alunos_base.iterrows():
-        linhas.append(_linha_por_aluno(str(aluno.get("nome", "")).strip(), str(aluno.get("ra", "")).strip(), idx))
-    return pd.DataFrame(linhas or [{c: "" for c in COLUNAS_CONSELHO_ONLINE}], columns=COLUNAS_CONSELHO_ONLINE)
-
-
-CONSELHO_ATAS_LOCAL = DATA_DIR / "conselho_atas_online.json"
-
-
-def _coletar_dados_ata_conselho() -> dict:
-    campos = [
-        "conselho_titulo_documento", "conselho_texto_abertura", "conselho_perfil_desempenho",
-        "conselho_perfil_dificuldades", "conselho_perfil_comportamento", "conselho_perfil_participacao",
-        "conselho_perfil_relacoes", "conselho_perfil_lideres", "conselho_perfil_notas_abaixo",
-        "conselho_perfil_socioemocionais", "conselho_perfil_estrategias", "conselho_perfil_destaques",
-        "conselho_perfil_focos", "conselho_encaminhamentos_gerais", "conselho_medidas_pos",
-        "conselho_observacoes",
-    ]
-    dados = {campo: st.session_state.get(campo, "") for campo in campos}
-    for chave_df in ["df_conselho_protocolo", "df_conselho_focos", "df_conselho_pos", "df_conselho_assinaturas"]:
-        obj = st.session_state.get(chave_df)
-        if isinstance(obj, pd.DataFrame):
-            dados[chave_df] = obj.to_dict("records")
-    return dados
-
-
-def _aplicar_dados_ata_conselho(dados: dict):
-    for chave, valor in (dados or {}).items():
-        if chave in ["df_conselho_protocolo", "df_conselho_focos", "df_conselho_pos", "df_conselho_assinaturas"]:
-            st.session_state[chave] = pd.DataFrame(valor or [])
-        else:
-            st.session_state[chave] = valor
-
-
-def _payload_conselho_ata(turma: str, bimestre: str, ano_letivo: str, data_conselho) -> dict:
-    classif = classificar_turma_sistema(turma)
-    tabela = st.session_state.get("df_conselho_online", pd.DataFrame())
-    if isinstance(tabela, pd.DataFrame):
-        tabela_registros = tabela.to_dict("records")
-    else:
-        tabela_registros = []
-    return {
-        "ano_letivo": str(ano_letivo or ""),
-        "bimestre": str(bimestre or ""),
-        "turma": classif["turma"],
-        "ciclo": classif["ciclo"],
-        "turno": classif["turno"],
-        "data_conselho": str(data_conselho) if data_conselho else None,
-        "dados_ata": _coletar_dados_ata_conselho(),
-        "tabela_estudantes": tabela_registros,
-    }
-
-
-def _salvar_conselho_ata_local(payload: dict):
-    registros = []
-    try:
-        if CONSELHO_ATAS_LOCAL.exists():
-            registros = json.loads(CONSELHO_ATAS_LOCAL.read_text(encoding="utf-8"))
-    except Exception:
-        registros = []
-    chave = (payload.get("ano_letivo"), payload.get("bimestre"), payload.get("turma"))
-    registros = [
-        item for item in registros
-        if (item.get("ano_letivo"), item.get("bimestre"), item.get("turma")) != chave
-    ]
-    registros.append(payload)
-    CONSELHO_ATAS_LOCAL.parent.mkdir(parents=True, exist_ok=True)
-    CONSELHO_ATAS_LOCAL.write_text(json.dumps(registros, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-def _salvar_conselho_ata_online(turma: str, bimestre: str, ano_letivo: str, data_conselho) -> tuple[bool, str]:
-    payload = _payload_conselho_ata(turma, bimestre, ano_letivo, data_conselho)
-    _salvar_conselho_ata_local(payload)
-    if not SUPABASE_VALID:
-        return False, "Ata salva localmente. Supabase não configurado."
-    try:
-        _supabase_request(
-            "POST",
-            "conselho_atas?on_conflict=ano_letivo,bimestre,turma",
-            json=[payload],
-            headers={"Prefer": "resolution=merge-duplicates,return=representation"},
-        )
-        return True, "Ata salva no Supabase."
-    except Exception as e:
-        return False, f"Ata salva localmente. Falha ao salvar no Supabase: {e}"
-
-
-def _carregar_conselho_ata_online(turma: str, bimestre: str, ano_letivo: str) -> tuple[bool, str]:
-    classif = classificar_turma_sistema(turma)
-    payload = None
-    if SUPABASE_VALID:
-        try:
-            path = (
-                "conselho_atas?select=*&"
-                f"ano_letivo=eq.{requests.utils.quote(str(ano_letivo), safe='')}&"
-                f"bimestre=eq.{requests.utils.quote(str(bimestre), safe='')}&"
-                f"turma=eq.{requests.utils.quote(classif['turma'], safe='')}&limit=1"
-            )
-            df = _supabase_get_dataframe(path, "carregar ata do conselho")
-            if not df.empty:
-                payload = df.iloc[0].to_dict()
-        except Exception:
-            payload = None
-    if payload is None:
-        try:
-            if CONSELHO_ATAS_LOCAL.exists():
-                registros = json.loads(CONSELHO_ATAS_LOCAL.read_text(encoding="utf-8"))
-                for item in registros:
-                    if (
-                        str(item.get("ano_letivo")) == str(ano_letivo)
-                        and str(item.get("bimestre")) == str(bimestre)
-                        and formatar_turma_eletiva(item.get("turma", "")) == classif["turma"]
-                    ):
-                        payload = item
-                        break
-        except Exception:
-            payload = None
-    if not payload:
-        return False, "Nenhuma ata salva para esta turma/bimestre/ano."
-    _aplicar_dados_ata_conselho(payload.get("dados_ata", {}))
-    tabela = payload.get("tabela_estudantes", [])
-    if tabela:
-        st.session_state.df_conselho_online = pd.DataFrame(tabela)
-    return True, "Ata carregada para edição."
-
-
-def _modelo_online_para_resumo_conselho(df_online: pd.DataFrame) -> pd.DataFrame:
-    if df_online is None or df_online.empty:
-        return pd.DataFrame(columns=COLUNAS_CONSELHO_PADRAO)
-    df = df_online.copy()
-    saida = pd.DataFrame()
-    saida["Nº"] = df.get("Nº", pd.Series([str(i+1) for i in range(len(df))])).astype(str)
-    saida["Estudante"] = df.get("Estudante", pd.Series([""] * len(df))).astype(str)
-    saida["Freq."] = df.get("Frequência (%)", pd.Series([""] * len(df))).astype(str)
-    saida["Part. PP"] = df.get("Prova Paulista 1", pd.Series([""] * len(df))).astype(str)
-    saida["Acertos PP"] = df.get("Prova Paulista 2", pd.Series([""] * len(df))).astype(str)
-    saida["Comp."] = df.get("Notas abaixo de cinco", pd.Series([""] * len(df))).astype(str)
-    saida["Prova interna"] = df.get("Prova interna", pd.Series([""] * len(df))).astype(str)
-
-    dif_cols = [c for c in df.columns if str(c).startswith("Dificuldade")]
-    rec_cols = [c for c in df.columns if str(c).startswith("Recomendação")]
-
-    def juntar_codigos(row, cols, mapa):
-        vals = []
-        for col in cols:
-            bruto = str(row.get(col, "")).strip()
-            if bruto and bruto.lower() not in ["false", "0", "nan", "não", "nao"]:
-                cod = re.sub(r"\D+", "", col)
-                if cod:
-                    vals.append(cod)
-        return ", ".join(vals)
-
-    saida["Dificuldades"] = df.apply(lambda r: juntar_codigos(r, dif_cols, DIFICULDADES_CONSELHO), axis=1)
-    saida["Recomendações"] = df.apply(lambda r: juntar_codigos(r, rec_cols, RECOMENDACOES_CONSELHO), axis=1)
-    obs = df.get("Observações / encaminhamentos", pd.Series([""] * len(df))).astype(str)
-    saida["Recomendações"] = [f"{rec}; {ob}".strip("; ") if str(ob).strip() else rec for rec, ob in zip(saida["Recomendações"], obs)]
-    saida = saida[saida["Estudante"].astype(str).str.strip().ne("")].copy()
-    if saida.empty:
-        return pd.DataFrame(columns=COLUNAS_CONSELHO_PADRAO)
-    return saida[COLUNAS_CONSELHO_PADRAO]
-
-
-def _excel_bytes_conselho_modelo(df: pd.DataFrame) -> BytesIO:
-    output = BytesIO()
-    with pd.ExcelWriter(output, engine="openpyxl") as writer:
-        df.to_excel(writer, sheet_name="Conselho Online", index=False)
-        pd.DataFrame([
-            {"Código": k, "Principais dificuldades": v} for k, v in DIFICULDADES_CONSELHO.items()
-        ]).to_excel(writer, sheet_name="Dificuldades", index=False)
-        pd.DataFrame([
-            {"Código": k, "Recomendações/Providências": v} for k, v in RECOMENDACOES_CONSELHO.items()
-        ]).to_excel(writer, sheet_name="Recomendações", index=False)
-    output.seek(0)
-    return output
-
-
-def _paragrafo_pdf(texto_pdf: str, estilo) -> Paragraph:
-    return Paragraph(html.escape(str(texto_pdf or "")).replace("\n", "<br/>"), estilo)
-
-
-def gerar_pdf_documentos_conselho(
-    turma: str,
-    bimestre: str,
-    ano_letivo: str,
-    data_conselho,
-    titulo_documento: str,
-    texto_abertura: str,
-    perfil_turma: dict,
-    df_protocolo: pd.DataFrame,
-    df_focos: pd.DataFrame,
-    df_pos: pd.DataFrame,
-    df_assinaturas: pd.DataFrame,
-    encaminhamentos: str = "",
-) -> BytesIO:
-    """Gera PDF com os documentos complementares do Conselho restaurados."""
-    from reportlab.lib.enums import TA_CENTER, TA_LEFT
-    from reportlab.platypus import PageBreak
-
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=1.15*cm, leftMargin=1.15*cm, topMargin=0.8*cm, bottomMargin=0.8*cm)
-    styles = getSampleStyleSheet()
-    titulo = ParagraphStyle("DocConselhoTitulo", parent=styles["Title"], fontName="Helvetica-Bold", fontSize=14, leading=17, alignment=TA_CENTER, textColor=colors.HexColor("#111827"), spaceAfter=8)
-    sub = ParagraphStyle("DocConselhoSub", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=7.7, leading=9, alignment=TA_CENTER, textColor=colors.HexColor("#23304a"))
-    txt = ParagraphStyle("DocConselhoTexto", parent=styles["Normal"], fontName="Helvetica", fontSize=8.2, leading=10.5, alignment=TA_LEFT, textColor=colors.HexColor("#111827"))
-    txt_b = ParagraphStyle("DocConselhoTextoBold", parent=txt, fontName="Helvetica-Bold")
-    small = ParagraphStyle("DocConselhoSmall", parent=txt, fontSize=7, leading=8.3)
-    cell = ParagraphStyle("DocConselhoCell", parent=txt, fontSize=7.3, leading=8.7)
-    cell_center = ParagraphStyle("DocConselhoCellCenter", parent=cell, alignment=TA_CENTER)
-    head = ParagraphStyle("DocConselhoHead", parent=cell_center, fontName="Helvetica-Bold", textColor=colors.HexColor("#111827"))
-
-    def cabecalho(story):
-        story.append(Paragraph("SECRETARIA DE ESTADO DA EDUCAÇÃO", sub))
-        story.append(Paragraph("DIRETORIA DE ENSINO DA REGIÃO DE SUZANO", sub))
-        story.append(Paragraph("E.E. PROFª ELIANE AP. DANTAS DA SILVA • Programa Ensino Integral - PEI", sub))
-        story.append(Paragraph(f"{ESCOLA_ENDERECO} | Fone: {ESCOLA_TELEFONE} | e-mail: {ESCOLA_EMAIL}", small))
-        story.append(Spacer(1, 0.25*cm))
-
-    story = []
-    cabecalho(story)
-    story.append(Paragraph(str(titulo_documento or "ATA CONSELHO DE CLASSE"), titulo))
-    story.append(Paragraph(f"Turma: {turma} | {bimestre} | Ano letivo: {ano_letivo} | Data: {data_conselho}", sub))
-    story.append(Spacer(1, 0.25*cm))
-    story.append(_paragrafo_pdf(texto_abertura, txt))
-    story.append(Spacer(1, 0.35*cm))
-
-    story.append(Paragraph("1. Perfil da turma", txt_b))
-    dados_perfil = [
-        [Paragraph("Questão", head), Paragraph("Resposta", head)],
-        [Paragraph("Desempenho acadêmico da turma", cell), Paragraph(str(perfil_turma.get("desempenho", "")), cell)],
-        [Paragraph("Dificuldades na aprendizagem", cell), Paragraph(str(perfil_turma.get("dificuldades", "")), cell)],
-        [Paragraph("Comportamento geral", cell), Paragraph(str(perfil_turma.get("comportamento", "")), cell)],
-        [Paragraph("Participação na aula", cell), Paragraph(str(perfil_turma.get("participacao", "")), cell)],
-        [Paragraph("Relações interpessoais", cell), Paragraph(str(perfil_turma.get("relacoes", "")), cell)],
-    ]
-    t = Table(dados_perfil, colWidths=[6.0*cm, 12.3*cm], repeatRows=1)
-    t.setStyle(TableStyle([("GRID", (0,0), (-1,-1), 0.45, colors.black), ("VALIGN", (0,0), (-1,-1), "TOP"), ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#f3f4f6")), ("LEFTPADDING", (0,0), (-1,-1), 4), ("RIGHTPADDING", (0,0), (-1,-1), 4)]))
-    story.append(t)
-    story.append(Spacer(1, 0.25*cm))
-
-    campos = [
-        ("2. Líderes de turma", perfil_turma.get("lideres", "")),
-        ("3. Quantidade de notas abaixo de cinco", perfil_turma.get("notas_abaixo", "")),
-        ("4. Competências socioemocionais", perfil_turma.get("socioemocionais", "")),
-        ("5. Estratégias/instrumentos/atividades que funcionaram", perfil_turma.get("estrategias", "")),
-        ("6. Focos de atenção da turma", perfil_turma.get("focos", "")),
-        ("7. Estudantes destaque", perfil_turma.get("destaques", "")),
-        ("8. Recomendações", encaminhamentos),
-    ]
-    for rotulo, valor in campos:
-        story.append(Paragraph(f"<b>{html.escape(rotulo)}</b>", txt))
-        story.append(_paragrafo_pdf(valor or " ", txt))
-        story.append(Spacer(1, 0.17*cm))
-
-    story.append(PageBreak())
-    cabecalho(story)
-    story.append(Paragraph("PROTOCOLO DE ACOMPANHAMENTO DO CONSELHO DE CLASSE, ANO E SÉRIE - PEC", titulo))
-    dfp = df_protocolo.copy() if df_protocolo is not None and not df_protocolo.empty else _df_protocolo_pec_padrao()
-    linhas = [[Paragraph("Elementos do Conselho", head), Paragraph("Situação", head), Paragraph("Observações", head)]]
-    for _, row in dfp.iterrows():
-        linhas.append([Paragraph(str(row.get("Elementos do Conselho", "")), cell), Paragraph(str(row.get("Situação", "")), cell_center), Paragraph(str(row.get("Observações", "")), cell)])
-    tp = Table(linhas, colWidths=[11.1*cm, 3.0*cm, 4.2*cm], repeatRows=1)
-    tp.setStyle(TableStyle([("GRID", (0,0), (-1,-1), 0.45, colors.black), ("VALIGN", (0,0), (-1,-1), "TOP"), ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#f3f4f6")), ("LEFTPADDING", (0,0), (-1,-1), 3), ("RIGHTPADDING", (0,0), (-1,-1), 3)]))
-    story.append(tp)
-
-    story.append(PageBreak())
-    cabecalho(story)
-    story.append(Paragraph("FOCOS DE ATENÇÃO NO CONSELHO DE CLASSE E SÉRIE", titulo))
-    story.append(_paragrafo_pdf("Estudantes apontados no Conselho de Classe e Série Participativo, com campos para frequência, notas abaixo de cinco, presença/ciência e encaminhamentos.", txt))
-    dff = df_focos.copy() if df_focos is not None and not df_focos.empty else _df_focos_atencao_padrao()
-    cols_focos = ["Série", "Estudante", "Frequência (%)", "Notas abaixo de cinco", "Presença/Ciência", "Encaminhamento"]
-    dados_focos = [[Paragraph(c, head) for c in cols_focos]]
-    for _, row in dff.iterrows():
-        dados_focos.append([Paragraph(str(row.get(c, "")), cell_center if c in ["Série", "Frequência (%)", "Notas abaixo de cinco"] else cell) for c in cols_focos])
-    tf = Table(dados_focos or [[Paragraph("Sem registros", cell)]], colWidths=[1.5*cm, 5.9*cm, 2.5*cm, 2.8*cm, 2.8*cm, 2.8*cm], repeatRows=1)
-    tf.setStyle(TableStyle([("GRID", (0,0), (-1,-1), 0.45, colors.black), ("VALIGN", (0,0), (-1,-1), "TOP"), ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#f3f4f6")), ("LEFTPADDING", (0,0), (-1,-1), 3), ("RIGHTPADDING", (0,0), (-1,-1), 3)]))
-    story.append(tf)
-
-    story.append(PageBreak())
-    cabecalho(story)
-    story.append(Paragraph("PÓS-CONSELHO DE CLASSE E SÉRIE", titulo))
-    dfpo = df_pos.copy() if df_pos is not None and not df_pos.empty else _df_focos_atencao_padrao()
-    dados_pos = [[Paragraph(c, head) for c in cols_focos]]
-    for _, row in dfpo.iterrows():
-        dados_pos.append([Paragraph(str(row.get(c, "")), cell_center if c in ["Série", "Frequência (%)", "Notas abaixo de cinco"] else cell) for c in cols_focos])
-    tpo = Table(dados_pos, colWidths=[1.5*cm, 5.9*cm, 2.5*cm, 2.8*cm, 2.8*cm, 2.8*cm], repeatRows=1)
-    tpo.setStyle(TableStyle([("GRID", (0,0), (-1,-1), 0.45, colors.black), ("VALIGN", (0,0), (-1,-1), "TOP"), ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#f3f4f6")), ("LEFTPADDING", (0,0), (-1,-1), 3), ("RIGHTPADDING", (0,0), (-1,-1), 3)]))
-    story.append(tpo)
-
-    story.append(PageBreak())
-    cabecalho(story)
-    story.append(Paragraph("LEGENDAS, DIFICULDADES, RECOMENDAÇÕES E ASSINATURAS", titulo))
-    leg = [[Paragraph("Item 1 – Principais dificuldades dos estudantes", head), Paragraph("Item 2 – Recomendações e/ou Providências", head)]]
-    for i in range(1, 7):
-        leg.append([Paragraph(f"{i} – {DIFICULDADES_CONSELHO[str(i)]}", cell), Paragraph(f"{i+6} – {RECOMENDACOES_CONSELHO[str(i+6)]}", cell)])
-    tl = Table(leg, colWidths=[9.0*cm, 9.3*cm], repeatRows=1)
-    tl.setStyle(TableStyle([("GRID", (0,0), (-1,-1), 0.45, colors.black), ("VALIGN", (0,0), (-1,-1), "TOP"), ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#f3f4f6"))]))
-    story.append(tl)
-    story.append(Spacer(1, 0.35*cm))
-    dfa = df_assinaturas.copy() if df_assinaturas is not None and not df_assinaturas.empty else _df_assinaturas_conselho_padrao()
-    ass_cols = ["Componentes Curriculares / Função", "Assinatura"]
-    ass = [[Paragraph(c, head) for c in ass_cols]]
-    for _, row in dfa.iterrows():
-        ass.append([Paragraph(str(row.get(ass_cols[0], "")), cell_center), Paragraph(str(row.get(ass_cols[1], "")), cell)])
-    ta = Table(ass, colWidths=[6.5*cm, 11.8*cm], repeatRows=1)
-    ta.setStyle(TableStyle([("GRID", (0,0), (-1,-1), 0.45, colors.black), ("VALIGN", (0,0), (-1,-1), "TOP"), ("BACKGROUND", (0,0), (-1,0), colors.HexColor("#f3f4f6")), ("ROWBACKGROUNDS", (0,1), (-1,-1), [colors.white, colors.HexColor("#fafafa")])]))
-    story.append(ta)
-
-    doc.build(story)
-    buffer.seek(0)
-    return buffer
-
-def render_pagina_conselho():
-    page_header("🏛️ Conselho", "Documentos, ata, rendimento, protocolo, pós-conselho e impressão organizada", "#7c3aed")
-
-    st.markdown("""
-    <div class="info-box">
-        Esta página mantém os documentos do Conselho e acrescenta a tabela do Excel/modelo online como ferramenta complementar. A tabela não substitui a ata, protocolo, focos de atenção, pós-conselho, legendas e assinaturas.
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("""
-    <div class="conselho-doc-grid">
-        <div class="conselho-doc-card"><b>📄 Ata do Conselho</b><p>Registro textual do Conselho de Classe e Série Participativo.</p></div>
-        <div class="conselho-doc-card"><b>📋 Protocolo PEC</b><p>Checklist de evidências do acompanhamento do Conselho.</p></div>
-        <div class="conselho-doc-card"><b>🎯 Focos de atenção</b><p>Relação de estudantes, frequência, notas e presença/ciência.</p></div>
-        <div class="conselho-doc-card"><b>📊 Tabela Excel / Online</b><p>Modelo preenchível para rendimento, dificuldades e recomendações.</p></div>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown('<div class="conselho-parametros">', unsafe_allow_html=True)
-    col_a, col_b, col_c, col_d = st.columns([1.2, 1, 1, 1])
-    with col_a:
-        opcoes_conselho_turma = _opcoes_turmas_sistema()
-
-        turma_atual = str(st.session_state.get("conselho_turma", "7º Ano C") or "").strip()
-        turma_atual = formatar_turma_eletiva(turma_atual) if turma_atual else "7º Ano C"
-
-        if turma_atual and turma_atual not in opcoes_conselho_turma:
-            opcoes_conselho_turma = [turma_atual] + opcoes_conselho_turma
-
-        lista_conselho_turma = [""] + opcoes_conselho_turma
-        indice_turma = lista_conselho_turma.index(turma_atual) if turma_atual in lista_conselho_turma else 0
-
-        turma = st.selectbox(
-            "Turma",
-            lista_conselho_turma,
-            index=indice_turma,
-            key="conselho_turma",
-            format_func=_formatar_opcao_turma_select,
-            help="Selecione uma turma cadastrada ou padrão do sistema. A exibição separa por turno e etapa, mas salva apenas o nome da turma."
-        )
-    with col_b:
-        bimestre = st.selectbox("Bimestre", ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"], key="conselho_bimestre")
-    with col_c:
-        ano_letivo = st.text_input("Ano letivo", value=str(st.session_state.get("conselho_ano_letivo", datetime.now().year)), key="conselho_ano_letivo")
-    with col_d:
-        data_conselho = st.date_input("Data", value=datetime.now().date(), format="YYYY-MM-DD", key="conselho_data")
-    st.markdown('</div>', unsafe_allow_html=True)
-    classif_conselho = classificar_turma_sistema(turma)
-    st.caption(f"Turma classificada como: {classif_conselho['ciclo']} · {classif_conselho['turno']}")
-    col_load_ata, col_save_ata = st.columns(2)
-    with col_load_ata:
-        if st.button("📂 Reabrir ata online salva", key="btn_carregar_ata_conselho", use_container_width=True):
-            ok_ata, msg_ata = _carregar_conselho_ata_online(turma, bimestre, ano_letivo)
-            st.success(msg_ata) if ok_ata else st.warning(msg_ata)
-            if ok_ata:
-                st.rerun()
-    with col_save_ata:
-        if st.button("💾 Salvar ata online", key="btn_salvar_ata_conselho_topo", use_container_width=True):
-            ok_ata, msg_ata = _salvar_conselho_ata_online(turma, bimestre, ano_letivo, data_conselho)
-            st.success(msg_ata) if ok_ata else st.warning(msg_ata)
-
-    tab_docs, tab_online, tab_excel, tab_revisar, tab_pdf = st.tabs([
-        "📚 Documentos do Conselho",
-        "📝 Modelo online",
-        "📥 Importar Excel",
-        "📋 Revisar dados",
-        "🖨️ Imprimir"
-    ])
-
-    with tab_docs:
-        st.markdown("### 📚 Documentos do Conselho")
-        st.caption("Aqui ficam os documentos que compõem o Conselho. A planilha entra como apoio nas abas Modelo online/Importar Excel.")
-
-        sub_ata, sub_protocolo, sub_focos, sub_pos, sub_legendas, sub_ass = st.tabs([
-            "📄 Ata", "📋 Protocolo PEC", "🎯 Focos de atenção", "📌 Pós-conselho", "🔢 Legendas", "✍️ Assinaturas"
-        ])
-
-        with sub_ata:
-            st.markdown("#### Ata Conselho de Classe")
-            st.text_input("Título do documento", value=st.session_state.get("conselho_titulo_documento", "ATA CONSELHO DE CLASSE"), key="conselho_titulo_documento")
-            st.text_area(
-                "Texto de abertura da ata",
-                value=st.session_state.get(
-                    "conselho_texto_abertura",
-                    "Reuniram-se a equipe gestora, professores e responsáveis pelo acompanhamento pedagógico para procederem ao Conselho de Classe, registrando evidências, pontos de atenção, encaminhamentos e intervenções pedagógicas que tenham como meta o desenvolvimento do processo de ensino e aprendizagem dos estudantes."
-                ),
-                height=120,
-                key="conselho_texto_abertura"
-            )
-
-            st.markdown("##### Perfil da turma")
-            c1, c2 = st.columns(2)
-            with c1:
-                st.selectbox("Desempenho acadêmico", ["", "Insatisfatório", "Regular", "Satisfatório", "Ótimo"], key="conselho_perfil_desempenho")
-                st.text_area("Dificuldades na aprendizagem", key="conselho_perfil_dificuldades", height=90)
-                st.text_area("Comportamento geral", key="conselho_perfil_comportamento", height=90)
-            with c2:
-                st.text_area("Participação na aula", key="conselho_perfil_participacao", height=90)
-                st.text_area("Relações interpessoais", key="conselho_perfil_relacoes", height=90)
-                st.text_area("Líderes de turma", key="conselho_perfil_lideres", height=70)
-
-            c3, c4 = st.columns(2)
-            with c3:
-                st.text_area("Quantidade de notas abaixo de cinco", key="conselho_perfil_notas_abaixo", height=70)
-                st.text_area("Competências socioemocionais", key="conselho_perfil_socioemocionais", height=70)
-            with c4:
-                st.text_area("Estratégias/instrumentos/atividades que funcionaram", key="conselho_perfil_estrategias", height=70)
-                st.text_area("Estudantes destaque", key="conselho_perfil_destaques", height=70)
-
-            st.text_area("Focos de atenção da turma", key="conselho_perfil_focos", height=80)
-            st.text_area("Recomendações / encaminhamentos gerais", key="conselho_encaminhamentos_gerais", height=100)
-
-        with sub_protocolo:
-            st.markdown("#### Protocolo de Acompanhamento do Conselho - PEC")
-            if "df_conselho_protocolo" not in st.session_state:
-                st.session_state.df_conselho_protocolo = _df_protocolo_pec_padrao()
-            st.session_state.df_conselho_protocolo = st.data_editor(
-                st.session_state.df_conselho_protocolo,
-                use_container_width=True,
-                hide_index=True,
-                num_rows="dynamic",
-                key="editor_conselho_protocolo",
-            )
-            st.caption("Use a coluna Situação para registrar: Evidenciado, Não Evidenciado ou Evidenciado em partes.")
-
-        with sub_focos:
-            st.markdown("#### Focos de atenção")
-            if "df_conselho_focos" not in st.session_state:
-                st.session_state.df_conselho_focos = _df_focos_atencao_padrao()
-            st.session_state.df_conselho_focos = st.data_editor(
-                st.session_state.df_conselho_focos,
-                use_container_width=True,
-                hide_index=True,
-                num_rows="dynamic",
-                key="editor_conselho_focos",
-            )
-
-        with sub_pos:
-            st.markdown("#### Pós-Conselho")
-            if "df_conselho_pos" not in st.session_state:
-                st.session_state.df_conselho_pos = _df_focos_atencao_padrao()
-            st.session_state.df_conselho_pos = st.data_editor(
-                st.session_state.df_conselho_pos,
-                use_container_width=True,
-                hide_index=True,
-                num_rows="dynamic",
-                key="editor_conselho_pos",
-            )
-            st.text_area("Medidas pedagógicas pós-conselho", value=st.session_state.get("conselho_medidas_pos", "1. Dialogar com os estudantes sobre frequência, participação e rendimento.\n2. Convocar responsáveis quando necessário para ciência e acompanhamento."), key="conselho_medidas_pos", height=110)
-
-        with sub_legendas:
-            st.markdown("#### Legendas de dificuldades e recomendações")
-            col_dif, col_rec = st.columns(2)
-            with col_dif:
-                st.markdown("**Item 1 – Principais dificuldades dos estudantes**")
-                st.dataframe(pd.DataFrame([{"Código": k, "Dificuldade": v} for k, v in DIFICULDADES_CONSELHO.items()]), use_container_width=True, hide_index=True)
-            with col_rec:
-                st.markdown("**Item 2 – Recomendações e/ou Providências**")
-                st.dataframe(pd.DataFrame([{"Código": k, "Recomendação": v} for k, v in RECOMENDACOES_CONSELHO.items()]), use_container_width=True, hide_index=True)
-
-        with sub_ass:
-            st.markdown("#### Assinaturas por componente/função")
-            if "df_conselho_assinaturas" not in st.session_state:
-                st.session_state.df_conselho_assinaturas = _df_assinaturas_conselho_padrao()
-            st.session_state.df_conselho_assinaturas = st.data_editor(
-                st.session_state.df_conselho_assinaturas,
-                use_container_width=True,
-                hide_index=True,
-                num_rows="dynamic",
-                key="editor_conselho_assinaturas",
-            )
-
-    with tab_online:
-        st.markdown("### 📝 Modelo online para preenchimento")
-        st.caption("Use esta grade para preencher diretamente no sistema, sem depender do Excel. Depois clique em atualizar a tabela resumida para impressão.")
-        c1, c2, c3, c4 = st.columns([1, 1, 1, 1])
-        with c1:
-            if st.button("🧪 Criar modelo online vazio", type="primary", key="btn_criar_modelo_online_conselho"):
-                st.session_state.df_conselho_online = _criar_modelo_conselho_online(30)
-                st.success("Modelo online criado.")
-        with c2:
-            if "df_conselho_online" in st.session_state:
-                excel_modelo = _excel_bytes_conselho_modelo(st.session_state.df_conselho_online)
-            else:
-                excel_modelo = _excel_bytes_conselho_modelo(_criar_modelo_conselho_online(30))
-            st.download_button("⬇️ Baixar modelo Excel", data=excel_modelo, file_name="modelo_conselho_online.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", key="download_modelo_conselho_online")
-        with c3:
-            if st.button("📌 Atualizar tabela para impressão", key="btn_online_para_pdf_conselho"):
-                df_online = st.session_state.get("df_conselho_online", pd.DataFrame(columns=COLUNAS_CONSELHO_ONLINE))
-                st.session_state.df_conselho = _modelo_online_para_resumo_conselho(df_online)
-                st.success("Tabela resumida atualizada para revisão e impressão.")
-        with c4:
-            if st.button("👥 Buscar turma + dados", key="btn_conselho_buscar_turma_dados"):
-                if not str(turma or "").strip():
-                    st.warning("Informe a turma antes de buscar os estudantes.")
-                else:
-                    st.session_state.df_conselho_online = _montar_modelo_conselho_por_turma(turma, bimestre, ano_letivo)
-                    st.success("Estudantes e dados disponíveis de Prova Paulista/Mapão foram carregados.")
-
-        if "df_conselho_online" not in st.session_state:
-            st.session_state.df_conselho_online = _criar_modelo_conselho_online(30)
-        st.session_state.df_conselho_online = st.data_editor(
-            st.session_state.df_conselho_online,
-            use_container_width=True,
-            hide_index=True,
-            num_rows="dynamic",
-            key="editor_conselho_online",
-        )
-        st.caption("Preencha com texto ou códigos. Nas colunas Dificuldade/Recomendação, qualquer valor preenchido marca o item correspondente.")
-
-    with tab_excel:
-        st.markdown("### 📥 Acrescentar tabela do Excel")
-        st.caption("Use esta aba apenas para acrescentar ou atualizar a tabela de rendimento. Os documentos do Conselho permanecem na primeira aba.")
-        arquivo = st.file_uploader("Enviar arquivo Excel (.xlsx) da ata/tabela", type=["xlsx", "xls"], key="upload_conselho_xlsx")
-        url_excel = st.text_input("Ou cole um link direto do Excel/SharePoint", value="", key="url_conselho_excel")
-        c1, c2 = st.columns([1, 1])
-        with c1:
-            if st.button("📥 Carregar tabela do Excel", type="primary", key="btn_carregar_conselho"):
-                try:
-                    if arquivo is not None:
-                        st.session_state.df_conselho = _carregar_excel_conselho(arquivo)
-                        st.success("Tabela acrescentada ao Conselho a partir do arquivo enviado.")
-                    elif str(url_excel or "").strip():
-                        st.session_state.df_conselho = _carregar_excel_conselho(str(url_excel).strip())
-                        st.success("Tabela acrescentada ao Conselho pelo link informado.")
-                    else:
-                        st.warning("Envie um arquivo .xlsx ou informe um link direto.")
-                except Exception as exc:
-                    st.error(str(exc))
-                    st.info("Se o link for do SharePoint com login, baixe o arquivo .xlsx e envie aqui pelo botão de upload.")
-        with c2:
-            if st.button("🧪 Criar tabela resumida vazia", key="btn_conselho_modelo"):
-                st.session_state.df_conselho = pd.DataFrame([{c: "" for c in COLUNAS_CONSELHO_PADRAO} for _ in range(10)])
-                st.success("Modelo resumido criado para preenchimento manual.")
-
-    with tab_revisar:
-        st.markdown("### 📋 Revisar tabela de rendimento dos estudantes")
-        df_atual = st.session_state.get("df_conselho", pd.DataFrame(columns=COLUNAS_CONSELHO_PADRAO))
-        if df_atual.empty:
-            st.info("Carregue uma planilha, use o modelo online ou crie uma tabela vazia.")
-        else:
-            df_atual = _mapear_colunas_conselho(df_atual)
-            st.session_state.df_conselho = st.data_editor(
-                df_atual,
-                use_container_width=True,
-                hide_index=True,
-                num_rows="dynamic",
-                key="editor_conselho",
-            )
-            st.caption("Esta é a tabela resumida que entra no PDF da ata/rendimento.")
-
-    with tab_pdf:
-        st.markdown("### 🖨️ Gerar impressões do Conselho")
-        observacoes = st.text_area(
-            "Observações gerais da ata/tabela de rendimento",
-            value=st.session_state.get("conselho_observacoes", ""),
-            height=90,
-            key="conselho_observacoes"
-        )
-        df_pdf = _mapear_colunas_conselho(st.session_state.get("df_conselho", pd.DataFrame(columns=COLUNAS_CONSELHO_PADRAO)))
-        st.write(f"Registros na tabela de rendimento: **{len(df_pdf)}**")
-        if not df_pdf.empty:
-            st.dataframe(df_pdf.head(8), use_container_width=True, hide_index=True)
-
-        col_pdf1, col_pdf2 = st.columns(2)
-        with col_pdf1:
-            if st.button("📄 Gerar PDF da tabela/ata de rendimento", type="primary", key="btn_pdf_conselho"):
-                try:
-                    texto_final = str(st.session_state.get("conselho_texto_abertura", "")).strip()
-                    extras = str(st.session_state.get("conselho_encaminhamentos_gerais", "")).strip()
-                    observacoes_completas = observacoes
-                    if texto_final:
-                        observacoes_completas = f"{observacoes_completas}\n\nTexto da ata: {texto_final}".strip()
-                    if extras:
-                        observacoes_completas = f"{observacoes_completas}\n\nEncaminhamentos gerais: {extras}".strip()
-                    pdf = gerar_pdf_conselho_classe(df_pdf, turma, bimestre, ano_letivo, data_conselho, observacoes_completas)
-                    nome_pdf = f"conselho_tabela_{gerar_chave_segura(turma)}_{gerar_chave_segura(bimestre)}_{ano_letivo}.pdf"
-                    st.download_button("⬇️ Baixar PDF da tabela", data=pdf, file_name=nome_pdf, mime="application/pdf", key="download_pdf_conselho")
-                    st.success("PDF da tabela gerado com células ajustadas.")
-                except Exception as exc:
-                    st.error(f"Erro ao gerar PDF: {exc}")
-
-        with col_pdf2:
-            if st.button("📚 Gerar PDF dos documentos do Conselho", type="primary", key="btn_pdf_docs_conselho"):
-                try:
-                    perfil = {
-                        "desempenho": st.session_state.get("conselho_perfil_desempenho", ""),
-                        "dificuldades": st.session_state.get("conselho_perfil_dificuldades", ""),
-                        "comportamento": st.session_state.get("conselho_perfil_comportamento", ""),
-                        "participacao": st.session_state.get("conselho_perfil_participacao", ""),
-                        "relacoes": st.session_state.get("conselho_perfil_relacoes", ""),
-                        "lideres": st.session_state.get("conselho_perfil_lideres", ""),
-                        "notas_abaixo": st.session_state.get("conselho_perfil_notas_abaixo", ""),
-                        "socioemocionais": st.session_state.get("conselho_perfil_socioemocionais", ""),
-                        "estrategias": st.session_state.get("conselho_perfil_estrategias", ""),
-                        "focos": st.session_state.get("conselho_perfil_focos", ""),
-                        "destaques": st.session_state.get("conselho_perfil_destaques", ""),
-                    }
-                    pdf_docs = gerar_pdf_documentos_conselho(
-                        turma=turma,
-                        bimestre=bimestre,
-                        ano_letivo=ano_letivo,
-                        data_conselho=data_conselho,
-                        titulo_documento=st.session_state.get("conselho_titulo_documento", "ATA CONSELHO DE CLASSE"),
-                        texto_abertura=st.session_state.get("conselho_texto_abertura", ""),
-                        perfil_turma=perfil,
-                        df_protocolo=st.session_state.get("df_conselho_protocolo", _df_protocolo_pec_padrao()),
-                        df_focos=st.session_state.get("df_conselho_focos", _df_focos_atencao_padrao()),
-                        df_pos=st.session_state.get("df_conselho_pos", _df_focos_atencao_padrao()),
-                        df_assinaturas=st.session_state.get("df_conselho_assinaturas", _df_assinaturas_conselho_padrao()),
-                        encaminhamentos=(str(st.session_state.get("conselho_encaminhamentos_gerais", "")) + "\n" + str(st.session_state.get("conselho_medidas_pos", ""))).strip(),
-                    )
-                    nome_pdf_docs = f"documentos_conselho_{gerar_chave_segura(turma)}_{gerar_chave_segura(bimestre)}_{ano_letivo}.pdf"
-                    st.download_button("⬇️ Baixar documentos do Conselho", data=pdf_docs, file_name=nome_pdf_docs, mime="application/pdf", key="download_docs_conselho")
-                    st.success("PDF dos documentos do Conselho gerado.")
-                except Exception as exc:
-                    st.error(f"Erro ao gerar documentos do Conselho: {exc}")
 
 
 # ======================================================
@@ -11053,26 +8082,6 @@ def _resumo_panorama_local(dados: dict) -> str:
     return resumo
 
 
-@st.cache_data(ttl=900, show_spinner=False)
-def _resumo_panorama_ia(dados: dict) -> str:
-    if not ia_conviva_configurada():
-        return _resumo_panorama_local(dados)
-
-    texto_base = json.dumps(dados, ensure_ascii=False)
-    prompt_tarefa = (
-        "Escreva um panorama letivo curto, institucional e legível para dashboard escolar. "
-        "Use somente os números e fatos informados. Não liste dezenas de categorias. "
-        "Não invente acontecimentos, nomes, causas, falas ou medidas. "
-        "Use 2 ou 3 frases, tom de coordenação/gestão escolar, sem markdown."
-    )
-    contexto = "Resumo do dashboard do Sistema Conviva 179. Dados agregados do dia selecionado."
-    saida = chamar_ia_conviva_online(texto_base, prompt_tarefa, contexto)
-    saida = _limpar_markdown_ia(saida)
-    if not saida or len(saida) > 520 or "Digite um texto" in saida:
-        return _resumo_panorama_local(dados)
-    return saida
-
-
 def _resumo_panorama_letivo(df_base: pd.DataFrame, data_ref) -> tuple[str, pd.DataFrame]:
     df = _preparar_ocorrencias_por_data(df_base)
     if df.empty:
@@ -11121,6 +8130,7 @@ def _caderno_supabase_disponivel() -> bool:
         return False
 
 
+@st.cache_data(ttl=300, show_spinner=False)
 def carregar_cadernos_tutoria_supabase() -> dict:
     """Carrega cadernos salvos no Supabase. Fallback local é feito fora desta função."""
     if not _caderno_supabase_disponivel():
@@ -11167,21 +8177,10 @@ def salvar_caderno_tutoria_supabase(chave: str, caderno: dict) -> bool:
             _supabase_request("PATCH", f"{TABELA_CADERNOS_TUTORIA}?chave=eq.{chave_q}", json=payload)
         else:
             _supabase_request("POST", TABELA_CADERNOS_TUTORIA, json=payload)
+        carregar_cadernos_tutoria_supabase.clear()
         return True
     except Exception as e:
         logger.warning(f"Falha ao salvar caderno no Supabase: {e}")
-        return False
-
-
-def excluir_caderno_tutoria_supabase(chave: str) -> bool:
-    if not _caderno_supabase_disponivel():
-        return False
-    try:
-        chave_q = requests.utils.quote(str(chave), safe="")
-        _supabase_request("DELETE", f"{TABELA_CADERNOS_TUTORIA}?chave=eq.{chave_q}")
-        return True
-    except Exception as e:
-        logger.warning(f"Falha ao excluir caderno no Supabase: {e}")
         return False
 
 
@@ -11244,83 +8243,6 @@ def _modelo_rendimento_disciplina() -> dict:
         base[f"{bim} - Nota da sala"] = ""
         base[f"{bim} - Prova Paulista"] = ""
     return base
-
-
-def _separar_nota_sala_e_pp(valor) -> tuple[str, str]:
-    """Separa textos antigos como '7 | PP: 80%' em nota da sala e Prova Paulista."""
-    if valor in (None, "", "None"):
-        return "", ""
-    texto = str(valor).strip()
-    if not texto:
-        return "", ""
-    pp = ""
-    m_pp = re.search(r"PP\s*:\s*([0-9]+(?:[\.,][0-9]+)?\s*%?)", texto, flags=re.I)
-    if m_pp:
-        pp = m_pp.group(1).strip()
-        texto = (texto[:m_pp.start()] + texto[m_pp.end():]).strip()
-    texto = re.sub(r"\s*[|;,-]\s*$", "", texto).strip()
-    texto = re.sub(r"^\s*[|;,-]\s*", "", texto).strip()
-    return texto, pp
-
-
-def _limpar_nota_mapao_para_exibir(valor) -> str:
-    """Mostra somente a nota/menção do Mapão, sem prefixos antigos ou PP."""
-    if valor in (None, "", "None"):
-        return ""
-    texto = str(valor).strip()
-    if not texto:
-        return ""
-    # Remove qualquer informação antiga de Prova Paulista que tenha ficado junto.
-    texto, _ = _separar_nota_sala_e_pp(texto)
-    # Remove prefixos antigos salvos em versões anteriores, como "Mapão: 5".
-    texto = re.sub(r"^\s*map[ãa]o\s*[:=-]\s*", "", texto, flags=re.I).strip()
-    texto = re.sub(r"^\s*nota\s*(da\s*sala)?\s*[:=-]\s*", "", texto, flags=re.I).strip()
-    # Se ainda houver separador residual, mantém somente a parte da nota.
-    texto = re.sub(r"\s*[|;]\s*$", "", texto).strip()
-    return texto
-
-
-def _rendimento_get_nota_sala(reg: dict, bim: str) -> str:
-    reg = reg or {}
-    direto = _limpar_nota_mapao_para_exibir(reg.get(f"{bim} - Nota da sala", ""))
-    if direto:
-        return direto
-    sala, _ = _separar_nota_sala_e_pp(reg.get(bim, ""))
-    return _limpar_nota_mapao_para_exibir(sala)
-
-
-def _rendimento_get_prova_paulista(reg: dict, bim: str) -> str:
-    reg = reg or {}
-    direto = str(reg.get(f"{bim} - Prova Paulista", "") or "").strip()
-    if direto:
-        return direto
-    _, pp = _separar_nota_sala_e_pp(reg.get(bim, ""))
-    return pp
-
-
-def _rendimento_set_nota_sala(reg: dict, bim: str, valor) -> None:
-    valor_limpo = _limpar_nota_mapao_para_exibir(valor)
-    reg[f"{bim} - Nota da sala"] = valor_limpo
-    reg[bim] = valor_limpo
-
-
-def _rendimento_set_prova_paulista(reg: dict, bim: str, valor) -> None:
-    reg[f"{bim} - Prova Paulista"] = str(valor or "").replace("%", "").strip()
-
-
-def _rendimento_resultado_final(reg: dict) -> str:
-    """Resultado final do caderno usa somente a nota/menção do Mapão.
-
-    A Prova Paulista não deve aparecer no rendimento bimestral do caderno de Tutoria.
-    Dados antigos no formato "7 | PP: 80%" são lidos, mas apenas a nota da sala é exibida.
-    """
-    for bim in reversed(BIMESTRES_CADERNO_TUTORIA):
-        sala = _rendimento_get_nota_sala(reg, bim)
-        if sala:
-            return sala
-    resultado = str((reg or {}).get("RESULTADO FINAL", "") or "").strip()
-    sala, _ = _separar_nota_sala_e_pp(resultado)
-    return sala
 
 
 def _logo_capa_tutoria_reportlab(largura: float = 3.3*cm, altura: float = 3.3*cm):
@@ -11827,30 +8749,6 @@ def _dataframe_seguro_carregador(nome: str) -> pd.DataFrame:
     return pd.DataFrame()
 
 
-def _filtrar_aluno_df(df: pd.DataFrame, nome: str, ra: str = "", turma: str = "") -> pd.DataFrame:
-    if df is None or df.empty:
-        return pd.DataFrame()
-    base = df.copy()
-    ra_norm = _normalizar_ra_estudante(ra)
-    nome_norm = _normalizar_chave_estudante(nome)
-    turma_norm = normalizar_texto(turma)
-    mask = pd.Series(False, index=base.index)
-    for col in ["RA", "ra", "NR RA", "nr_ra"]:
-        if col in base.columns and ra_norm:
-            mask = mask | (base[col].astype(str).apply(_normalizar_ra_estudante) == ra_norm)
-    for col in ["Estudante", "estudante", "aluno", "Aluno", "nome", "Nome"]:
-        if col in base.columns and nome_norm:
-            mask = mask | (base[col].astype(str).apply(_normalizar_chave_estudante) == nome_norm)
-    filtrado = base[mask].copy()
-    if turma_norm and not filtrado.empty:
-        for col in ["Turma", "turma"]:
-            if col in filtrado.columns:
-                filtrado_turma = filtrado[filtrado[col].astype(str).apply(normalizar_texto) == turma_norm].copy()
-                if not filtrado_turma.empty:
-                    return filtrado_turma
-    return filtrado
-
-
 def _resumo_prova_paulista_aluno(nome: str, ra: str = "", turma: str = "") -> pd.DataFrame:
     df_pp = _dataframe_seguro_carregador("prova_paulista")
     return _filtrar_aluno_df(df_pp, nome, ra, turma)
@@ -11980,53 +8878,6 @@ def _resumo_mapao_tutoria_aluno(nome: str, ra: str = "", turma: str = "") -> dic
     }
 
 
-def _rendimento_automatico_aluno(nome: str, ra: str = "", turma: str = "") -> dict:
-    """Monta rendimento por componente usando somente o Mapão.
-
-    O caderno de Tutoria deve mostrar apenas as notas/menções da sala vindas do Mapão.
-    A Prova Paulista pode continuar sendo usada em outras páginas/relatórios, mas não entra
-    nesta tabela de rendimento para evitar mistura entre nota da sala e PP.
-    """
-    rendimento = {disc: _modelo_rendimento_disciplina() for disc in DISCIPLINAS_CADERNO_TUTORIA}
-
-    df_mapao = _resumo_mapao_aluno(nome, ra, turma)
-    for _, row in df_mapao.iterrows():
-        bim = _bimestre_para_coluna_caderno(row.get("Bimestre", ""))
-        componentes = _mapao_componentes_objeto(row.get("Componentes", {}))
-        if isinstance(componentes, dict):
-            for comp, dados in componentes.items():
-                disc = _componente_para_disciplina_caderno(comp)
-                if disc not in rendimento:
-                    continue
-                if isinstance(dados, dict):
-                    mencao = _valor_numerico_ou_texto(dados.get("mencao", ""))
-                else:
-                    mencao = _valor_numerico_ou_texto(dados)
-                if mencao:
-                    _rendimento_set_nota_sala(rendimento[disc], bim, mencao)
-
-    for disc, dados in rendimento.items():
-        dados["RESULTADO FINAL"] = _rendimento_resultado_final(dados)
-    return rendimento
-
-def _mesclar_rendimento_sem_perder_manual(rendimento_atual: dict, rendimento_auto: dict) -> dict:
-    mesclado = json.loads(json.dumps(rendimento_atual or {}, ensure_ascii=False)) if isinstance(rendimento_atual, dict) else {}
-    for disc in DISCIPLINAS_CADERNO_TUTORIA:
-        mesclado.setdefault(disc, _modelo_rendimento_disciplina())
-        auto = (rendimento_auto or {}).get(disc, {}) or {}
-        for bim in BIMESTRES_CADERNO_TUTORIA:
-            atual_limpo = _rendimento_get_nota_sala(mesclado[disc], bim)
-            auto_limpo = _rendimento_get_nota_sala(auto, bim)
-            valor_original = str(mesclado[disc].get(bim, "") or mesclado[disc].get(f"{bim} - Nota da sala", "") or "")
-            valor_sujo_antigo = bool(re.search(r"map[ãa]o\s*:|PP\s*:", valor_original, flags=re.I))
-            if auto_limpo and (not atual_limpo or valor_sujo_antigo):
-                _rendimento_set_nota_sala(mesclado[disc], bim, auto_limpo)
-            else:
-                _rendimento_set_nota_sala(mesclado[disc], bim, atual_limpo)
-        mesclado[disc]["RESULTADO FINAL"] = _rendimento_resultado_final(mesclado[disc])
-    return mesclado
-
-
 def _extrair_primeiro_numero_texto(valor):
     """Extrai o primeiro número de um texto como '8 | PP: 70%' ou 'Mapão: 7'."""
     if valor in (None, "", "None"):
@@ -12102,14 +8953,6 @@ def _status_direitos_pontuacao(pontos) -> str:
 
 
 # Compatibilidade com versões anteriores do código.
-def _pontos_por_media_global(media):
-    return _pontuar_mapao_media(media, 40.0).get("liquido", 0.0)
-
-
-def _pontos_por_percentual_prova(percentual):
-    return _pontuar_prova_percentual(percentual, 40.0).get("liquido", 0.0)
-
-
 def _media_global_mapao_de_df(df_mapao: pd.DataFrame) -> dict:
     if df_mapao is None or df_mapao.empty:
         return {}
@@ -12401,27 +9244,6 @@ def _ranking_pontuacao_turma(
     return ranking
 
 
-def _ranking_pontuacao_geral(
-    df_alunos_base: pd.DataFrame | None = None,
-    *,
-    df_mapao_base: pd.DataFrame | None = None,
-    df_pp_base: pd.DataFrame | None = None,
-    df_oc_base: pd.DataFrame | None = None,
-) -> pd.DataFrame:
-    """Ranking gamificado de todos os estudantes, limitado a 100 pontos."""
-    if df_alunos_base is None:
-        df_alunos_base = globals().get("df_alunos", pd.DataFrame())
-    if df_alunos_base is None or df_alunos_base.empty:
-        return pd.DataFrame()
-    return _ranking_pontuacao_turma(df_alunos_base)
-
-
-def _ranking_pontuacao_turmas(df_alunos_base: pd.DataFrame | None = None) -> pd.DataFrame:
-    """Ranking justo das salas: usa média da pontuação dos estudantes, não soma bruta."""
-    ranking = _ranking_pontuacao_geral(df_alunos_base)
-    return _resumir_ranking_pontuacao_turmas(ranking)
-
-
 def _resumir_ranking_pontuacao_turmas(ranking: pd.DataFrame) -> pd.DataFrame:
     """Resume um ranking de estudantes sem recalcular suas pontuações."""
     if ranking.empty or "Turma" not in ranking.columns:
@@ -12461,94 +9283,6 @@ def _formatar_ranking_pontuacao_para_exibir(df: pd.DataFrame) -> pd.DataFrame:
         if col in saida.columns:
             saida[col] = saida[col].apply(lambda v: _formatar_numero_pedagogico(v) if pd.notna(v) else "")
     return saida
-
-
-def _dados_integrados_estudante(nome: str, ra: str = "", turma: str = "") -> dict:
-    df_pp = _resumo_prova_paulista_aluno(nome, ra, turma)
-    df_mapao = _resumo_mapao_aluno(nome, ra, turma)
-    df_oc = _resumo_ocorrencias_aluno(nome, ra, turma)
-    frequencia = None
-    if not df_mapao.empty and "Frequência (%)" in df_mapao.columns:
-        serie_freq = pd.to_numeric(df_mapao["Frequência (%)"].astype(str).str.replace(",", "."), errors="coerce").dropna()
-        if not serie_freq.empty:
-            frequencia = float(serie_freq.iloc[-1])
-    acertos_pp = None
-    if not df_pp.empty and "Acertos" in df_pp.columns:
-        serie_acc = pd.to_numeric(df_pp["Acertos"].astype(str).str.replace(",", "."), errors="coerce").dropna()
-        if not serie_acc.empty:
-            acertos_pp = float(serie_acc.iloc[-1])
-    ocorr_graves = 0
-    if not df_oc.empty and "gravidade" in df_oc.columns:
-        ocorr_graves = int(df_oc["gravidade"].astype(str).apply(lambda v: normalizar_texto(v) in {"GRAVE", "GRAVISSIMA", "GRAVÍSSIMA"}).sum())
-    pontuacao = _calcular_pontuacao_estudante_em_bases(nome, ra, turma, df_mapao, df_pp, df_oc)
-    return {
-        "prova_paulista": df_pp,
-        "mapao": df_mapao,
-        "ocorrencias": df_oc,
-        "frequencia_mapao": frequencia,
-        "acertos_pp": acertos_pp,
-        "ocorrencias_graves": ocorr_graves,
-        "rendimento_auto": _rendimento_automatico_aluno(nome, ra, turma),
-        "pontuacao": pontuacao,
-    }
-
-
-def _render_painel_integrado_estudante(nome: str, ra: str, turma: str, dados: dict):
-    df_pp = dados.get("prova_paulista", pd.DataFrame())
-    df_mapao = dados.get("mapao", pd.DataFrame())
-    df_oc = dados.get("ocorrencias", pd.DataFrame())
-    freq = dados.get("frequencia_mapao")
-    acc = dados.get("acertos_pp")
-    st.markdown("### 🔗 Dados integrados do estudante")
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Prova Paulista", len(df_pp))
-    c2.metric("Mapão", len(df_mapao))
-    c3.metric("Ocorrências", len(df_oc))
-    c4.metric("Ocorrências graves", dados.get("ocorrencias_graves", 0))
-    resumo = []
-    if freq is not None:
-        resumo.append(f"Frequência mais recente no Mapão: **{_formatar_numero_pedagogico(freq)}%**")
-    if acc is not None:
-        resumo.append(f"Acertos mais recentes na Prova Paulista: **{_formatar_numero_pedagogico(acc)}%**")
-    if resumo:
-        st.info(" · ".join(resumo))
-
-    pontuacao = dados.get("pontuacao", {}) or {}
-    if pontuacao:
-        st.markdown("### 🏅 Pontuação gamificada automática")
-        pc1, pc2, pc3, pc4, pc5 = st.columns(5)
-        pontos_total_txt = _formatar_numero_pedagogico(pontuacao.get("pontuacao_final")) or "0"
-        pc1.metric("Pontuação total", f"{pontos_total_txt}/100")
-        pc2.metric("Direitos", pontuacao.get("status_direitos", _status_direitos_pontuacao(pontuacao.get("pontuacao_final", 0))))
-        pc3.metric("Ocorrências", pontuacao.get("ocorrencias_total", 0), delta=f"-{_formatar_numero_pedagogico(pontuacao.get('desconto_ocorrencias')) or '0'} pts")
-        media_mapao_txt = _formatar_numero_pedagogico(pontuacao.get("media_global_mapao")) or "-"
-        pc4.metric("Mapão", media_mapao_txt, delta=f"{_formatar_numero_pedagogico(pontuacao.get('pontos_mapao')) or '0'} pts")
-        pp_txt = _formatar_numero_pedagogico(pontuacao.get("percentual_prova_paulista"))
-        pc5.metric("Prova Paulista", f"{pp_txt}%" if pp_txt else "-", delta=f"{_formatar_numero_pedagogico(pontuacao.get('pontos_prova_paulista')) or '0'} pts")
-        st.caption("Regra aplicada: pontuação máxima 100. Prova Paulista vale até 40 pontos, notas gerais/Mapão até 40 pontos e convivência até 20 pontos. Cada ocorrência reduz 10 pontos; cada nota abaixo de 5 reduz 10 pontos; Prova Paulista abaixo de 50% reduz 10 pontos; abaixo de 70 perde direitos.")
-
-    with st.expander("Ver dados integrados deste estudante", expanded=False):
-        tab1, tab2, tab3, tab4 = st.tabs(["📊 Prova Paulista", "🗺️ Mapão", "📋 Ocorrências", "📚 Rendimento automático"])
-        with tab1:
-            if df_pp.empty:
-                st.caption("Nenhum dado da Prova Paulista localizado para este estudante.")
-            else:
-                st.dataframe(df_pp, use_container_width=True, hide_index=True, height=260)
-        with tab2:
-            if df_mapao.empty:
-                st.caption("Nenhum dado do Mapão localizado para este estudante.")
-            else:
-                st.dataframe(df_mapao, use_container_width=True, hide_index=True, height=260)
-        with tab3:
-            if df_oc.empty:
-                st.caption("Nenhuma ocorrência localizada para este estudante.")
-            else:
-                cols = [c for c in ["data", "turma", "categoria", "gravidade", "relato", "descricao", "encaminhamento", "professor"] if c in df_oc.columns]
-                st.dataframe(df_oc[cols] if cols else df_oc, use_container_width=True, hide_index=True, height=260)
-        with tab4:
-            rend = dados.get("rendimento_auto", {}) or {}
-            linhas = [{"COMPONENTE CURRICULAR": d, **rend.get(d, {})} for d in DISCIPLINAS_CADERNO_TUTORIA]
-            st.dataframe(pd.DataFrame(linhas), use_container_width=True, hide_index=True, height=320)
 
 
 # ---------- Indicadores e histórico ----------
@@ -13444,127 +10178,6 @@ def _ler_planilha_upload_ou_caminho(arquivo_ou_caminho, nome: str = "") -> pd.Da
                 arquivo_ou_caminho.seek(0)
 
 
-def _normalizar_dataframe_prova_paulista(df: pd.DataFrame) -> pd.DataFrame:
-    if df is None or df.empty:
-        return pd.DataFrame(columns=COLUNAS_PROVA_PAULISTA_PADRAO)
-    base = df.copy()
-    base.columns = [str(c).strip() for c in base.columns]
-    mapa = {}
-    for c in base.columns:
-        n = normalizar_texto(c)
-        if n in ["ESTUDANTE", "ALUNO", "NOME", "NOME DO ALUNO", "NOME DO ESTUDANTE", "NM ALUNO", "NM_ALUNO"]:
-            mapa[c] = "Estudante"
-        elif n in ["TURMA", "SERIE", "SÉRIE", "ANO", "ANO SERIE", "ANO/SERIE", "NM TURMA", "NM_TURMA"]:
-            mapa[c] = "Turma"
-        elif n in ["COMPONENTE", "COMPONENTE CURRICULAR", "DISCIPLINA", "MATERIA", "MATÉRIA"]:
-            mapa[c] = "Componente"
-        elif "BIM" in n:
-            mapa[c] = "Bimestre"
-        elif "PART" in n or "PARTICIP" in n:
-            mapa[c] = "Participação"
-        elif "TOTAL" in n and ("QUEST" in n or "ITENS" in n):
-            mapa[c] = "Total de Questões"
-        elif ("PERCENT" in n or "PORCENT" in n or n in ["%", "PERCENTUAL", "PORCENTAGEM"]) and "ACERT" not in n and "PART" not in n:
-            mapa[c] = "Percentual"
-        elif "ACERT" in n or "PROVA PAULISTA" in n or n in ["PP", "ACERTOS PP"]:
-            mapa[c] = "Acertos"
-    if mapa:
-        base = base.rename(columns=mapa)
-    # Evita colunas duplicadas após renomear
-    base = base.loc[:, ~base.columns.duplicated()].copy()
-    for c in COLUNAS_PROVA_PAULISTA_PADRAO:
-        if c not in base.columns:
-            base[c] = ""
-    # tenta calcular percentual quando houver acertos/total
-    acertos = pd.to_numeric(base["Acertos"].astype(str).str.replace("%", "", regex=False).str.replace(",", ".", regex=False), errors="coerce")
-    total = pd.to_numeric(base["Total de Questões"].astype(str).str.replace(",", ".", regex=False), errors="coerce")
-    pct_atual = base["Percentual"].astype(str).str.strip()
-    pct_calc = ((acertos / total) * 100).round(1)
-    mask_calc = pct_atual.eq("") & acertos.notna() & total.notna() & (total > 0)
-    base.loc[mask_calc, "Percentual"] = pct_calc[mask_calc].astype(str)
-    return base[COLUNAS_PROVA_PAULISTA_PADRAO + [c for c in base.columns if c not in COLUNAS_PROVA_PAULISTA_PADRAO]]
-
-
-def _carregar_prova_paulista_local() -> pd.DataFrame:
-    fontes = []
-    for chave in ["df_prova_paulista", "prova_paulista_df", "df_prova_paulista_online"]:
-        obj = st.session_state.get(chave)
-        if isinstance(obj, pd.DataFrame) and not obj.empty:
-            fontes.append(obj)
-    try:
-        obj = st.session_state.get("df_conselho", pd.DataFrame())
-        if isinstance(obj, pd.DataFrame) and not obj.empty:
-            fontes.append(_mapear_colunas_conselho(obj))
-    except Exception:
-        pass
-    try:
-        if PROVA_PAULISTA_LOCAL.exists():
-            fontes.append(pd.read_json(PROVA_PAULISTA_LOCAL, orient="records"))
-    except Exception:
-        pass
-    if SUPABASE_VALID:
-        for tabela in ["prova_paulista", "prova_paulista_dados", "resultados_prova_paulista"]:
-            try:
-                df_sup = _supabase_get_dataframe(f"{tabela}?select=*&limit=5000", f"carregar {tabela}")
-                if isinstance(df_sup, pd.DataFrame) and not df_sup.empty:
-                    fontes.append(df_sup)
-                    break
-            except Exception:
-                continue
-    try:
-        downloads_dir = Path.home() / "Downloads"
-        candidatos_xlsx = sorted(
-            glob.glob(str(downloads_dir / "RESULTADOS DA TURMA*.xlsx")),
-            key=lambda p: os.path.getmtime(p),
-            reverse=True,
-        )
-        for caminho_pp in candidatos_xlsx[:3]:
-            try:
-                fontes.append(_ler_planilha_upload_ou_caminho(caminho_pp))
-                break
-            except Exception:
-                continue
-    except Exception:
-        pass
-    if not fontes:
-        return pd.DataFrame(columns=COLUNAS_PROVA_PAULISTA_PADRAO)
-    df = pd.concat([_normalizar_dataframe_prova_paulista(f) for f in fontes], ignore_index=True)
-    df = df.dropna(how="all")
-    if "Estudante" in df.columns:
-        df["Estudante"] = df["Estudante"].astype(str).str.strip()
-        df = df[df["Estudante"].str.len() > 0]
-    return df
-
-
-def _salvar_prova_paulista_local(df: pd.DataFrame) -> None:
-    df = _normalizar_dataframe_prova_paulista(df)
-    st.session_state["df_prova_paulista"] = df
-    st.session_state["prova_paulista_df"] = df
-    try:
-        PROVA_PAULISTA_LOCAL.parent.mkdir(parents=True, exist_ok=True)
-        df.to_json(PROVA_PAULISTA_LOCAL, orient="records", force_ascii=False, indent=2)
-    except Exception:
-        pass
-
-
-def _top10_prova_paulista(df: pd.DataFrame) -> pd.DataFrame:
-    df = _normalizar_dataframe_prova_paulista(df)
-    if df.empty:
-        return pd.DataFrame(columns=["Posição", "Estudante", "Turma", "Resultado"])
-    base = df.copy()
-    pont = pd.to_numeric(base["Percentual"].astype(str).str.replace("%", "", regex=False).str.replace(",", ".", regex=False), errors="coerce")
-    acertos = pd.to_numeric(base["Acertos"].astype(str).str.replace("%", "", regex=False).str.replace(",", ".", regex=False), errors="coerce")
-    base["_resultado"] = pont.fillna(acertos)
-    base.loc[base["_resultado"].between(0, 1, inclusive="both"), "_resultado"] = base["_resultado"] * 100
-    base = base.dropna(subset=["_resultado"])
-    if base.empty:
-        return pd.DataFrame(columns=["Posição", "Estudante", "Turma", "Resultado"])
-    base = base.sort_values("_resultado", ascending=False).drop_duplicates("Estudante", keep="first").head(10).reset_index(drop=True)
-    base["Posição"] = [f"{i+1}º" for i in range(len(base))]
-    base["Resultado"] = base["_resultado"].map(lambda x: f"{x:.1f}".replace(".0", ""))
-    return base[["Posição", "Estudante", "Turma", "Resultado"]]
-
-
 # Função antiga duplicada de Prova Paulista removida.
 # A versão ativa está na seção ESTABILIZAÇÃO — PROVA PAULISTA, MAPÃO E SUPABASE.
 
@@ -13576,107 +10189,6 @@ COLUNAS_MAPAO_PADRAO = [
     "Estudante", "RA", "Turma", "Ciclo", "Turno", "Situação", "Frequência (%)", "Faltas", "Faltas anuais",
     "Notas abaixo de cinco", "Componentes", "Bimestre", "Ano letivo", "Total de Aulas", "Arquivo origem"
 ]
-
-
-def _normalizar_dataframe_mapao(df: pd.DataFrame) -> pd.DataFrame:
-    if df is None or df.empty:
-        return pd.DataFrame(columns=COLUNAS_MAPAO_PADRAO)
-    base = df.copy()
-    base.columns = [str(c).strip() for c in base.columns]
-    mapa = {}
-    for c in base.columns:
-        n = normalizar_texto(c)
-        if n in ["ALUNO", "ESTUDANTE", "NOME", "NOME DO ALUNO", "NOME DO ESTUDANTE"]:
-            mapa[c] = "Estudante"
-        elif n in ["TURMA", "SERIE", "SÉRIE", "ANO SERIE", "ANO/SERIE"]:
-            mapa[c] = "Turma"
-        elif "SITUAC" in n:
-            mapa[c] = "Situação"
-        elif "FRE" in n and "%" in str(c):
-            mapa[c] = "Frequência (%)"
-        elif n in ["TF", "FALTAS", "TOTAL DE FALTAS"]:
-            mapa[c] = "Faltas"
-        elif "FALT" in n and "AN" in n:
-            mapa[c] = "Faltas anuais"
-        elif "ABAIXO" in n or "MENOR QUE 5" in n or "MENOR 5" in n:
-            mapa[c] = "Notas abaixo de cinco"
-        elif "COMPONENT" in n or "DISCIPLINA" in n:
-            mapa[c] = "Componentes"
-        elif "BIM" in n or "FECHAMENTO" in n:
-            mapa[c] = "Bimestre"
-    if mapa:
-        base = base.rename(columns=mapa)
-    base = base.loc[:, ~base.columns.duplicated()].copy()
-    for c in COLUNAS_MAPAO_PADRAO:
-        if c not in base.columns:
-            base[c] = ""
-    base["Estudante"] = base["Estudante"].astype(str).str.strip()
-    base = base[base["Estudante"].str.len() > 0]
-    return base[COLUNAS_MAPAO_PADRAO + [c for c in base.columns if c not in COLUNAS_MAPAO_PADRAO]]
-
-
-def _carregar_mapao_local() -> pd.DataFrame:
-    fontes = []
-    for chave in ["df_mapao", "mapao_df", "df_mapao_online"]:
-        obj = st.session_state.get(chave)
-        if isinstance(obj, pd.DataFrame) and not obj.empty:
-            fontes.append(obj)
-    try:
-        if MAPAO_LOCAL.exists():
-            fontes.append(pd.read_json(MAPAO_LOCAL, orient="records"))
-    except Exception:
-        pass
-    if not fontes:
-        return pd.DataFrame(columns=COLUNAS_MAPAO_PADRAO)
-    return _normalizar_dataframe_mapao(pd.concat(fontes, ignore_index=True))
-
-
-def _salvar_mapao_local(df: pd.DataFrame) -> None:
-    df = _normalizar_dataframe_mapao(df)
-    st.session_state["df_mapao"] = df
-    st.session_state["mapao_df"] = df
-    try:
-        MAPAO_LOCAL.parent.mkdir(parents=True, exist_ok=True)
-        df.to_json(MAPAO_LOCAL, orient="records", force_ascii=False, indent=2)
-    except Exception:
-        pass
-
-
-def _render_pagina_mapao():
-    page_header("🗺️ Mapão", "Importe frequência, situação e componentes para Conselho e Tutoria", "#059669")
-    st.info("Mapão é a planilha pedagógica da turma. Mapa da Sala fica em outra página, apenas para organização dos assentos.")
-    df_mapao = _carregar_mapao_local()
-    aba_upload, aba_dados = st.tabs(["📥 Importar Mapão", "🧾 Dados arquivados"])
-    with aba_upload:
-        arquivo = st.file_uploader("Enviar planilha/PDF do Mapão (.xlsx, .xls, .csv ou .pdf)", type=["xlsx", "xls", "csv", "pdf"], key="upload_mapao_online")
-        if arquivo is not None:
-            try:
-                if arquivo.name.lower().endswith(".csv"):
-                    novo_df = pd.read_csv(arquivo)
-                else:
-                    novo_df = pd.read_excel(arquivo)
-                novo_df = _normalizar_dataframe_mapao(novo_df)
-                _salvar_mapao_local(novo_df)
-                st.success("Mapão importado e arquivado.")
-                df_mapao = novo_df
-            except Exception as e:
-                st.error(f"Não foi possível importar o Mapão: {e}")
-        if df_mapao.empty:
-            st.warning("Nenhum Mapão arquivado ainda.")
-        else:
-            c1, c2, c3 = st.columns(3)
-            c1.metric("Registros", len(df_mapao))
-            c2.metric("Estudantes", df_mapao["Estudante"].nunique())
-            c3.metric("Turmas", df_mapao["Turma"].astype(str).replace("", pd.NA).dropna().nunique())
-            st.dataframe(df_mapao.head(80), use_container_width=True, hide_index=True)
-    with aba_dados:
-        if df_mapao.empty:
-            df_mapao = pd.DataFrame([{c: "" for c in COLUNAS_MAPAO_PADRAO}])
-        editado = st.data_editor(_preparar_dataframe_para_editor_streamlit(df_mapao), use_container_width=True, hide_index=True, num_rows="dynamic", key="editor_mapao_online")
-        if st.button("💾 Salvar Mapão", type="primary", use_container_width=True):
-            _salvar_mapao_local(editado)
-            st.success("Mapão salvo para consulta nas demais páginas.")
-            st.rerun()
 
 
 # ======================================================
@@ -13755,16 +10267,6 @@ def _linhas_xlsx_sem_openpyxl(arquivo_ou_caminho) -> list[list[str]]:
     finally:
         if hasattr(arquivo_ou_caminho, "seek"):
             arquivo_ou_caminho.seek(0)
-
-
-def _componentes_dict_de_linha(row: pd.Series) -> dict:
-    componentes = {}
-    for comp in PROVA_COMPONENTES_COLUNAS:
-        valor = row.get(comp, "")
-        pct = _normalizar_percentual(valor)
-        if pct is not None:
-            componentes[comp] = pct
-    return componentes
 
 
 def _normalizar_dataframe_prova_paulista(
@@ -13933,50 +10435,6 @@ def _normalizar_dataframe_prova_paulista(
     return base[COLUNAS_PROVA_PAULISTA_PADRAO].reset_index(drop=True)
 
 
-def _payload_prova_paulista(df: pd.DataFrame) -> list[dict]:
-    payload = []
-    for idx, row in _normalizar_dataframe_prova_paulista(df).iterrows():
-        ra = str(row.get("RA", "") or "").strip()
-        if not ra:
-            ra = f"SEM_RA_{idx + 1}_{gerar_chave_segura(row.get('Estudante', ''))}"
-        payload.append({
-            "ano_letivo": str(row.get("Ano letivo", "") or ""),
-            "bimestre": str(row.get("Bimestre", "") or ""),
-            "turma": str(row.get("Turma", "") or ""),
-            "ciclo": str(row.get("Ciclo", "") or ""),
-            "turno": str(row.get("Turno", "") or ""),
-            "ra": ra,
-            "estudante": str(row.get("Estudante", "") or ""),
-            "participacao": row.get("Participação") if pd.notna(row.get("Participação")) else None,
-            "acertos_percentual": row.get("Acertos") if pd.notna(row.get("Acertos")) else None,
-            "componentes": _componentes_dict_de_linha(row),
-            "arquivo_origem": str(row.get("Arquivo origem", "") or ""),
-        })
-    return payload
-
-
-def _salvar_prova_paulista_supabase(df: pd.DataFrame) -> tuple[bool, str]:
-    payload = _payload_prova_paulista(df)
-    if not payload:
-        return False, "Nenhum registro válido para salvar."
-    if not SUPABASE_VALID:
-        return False, "Supabase não configurado."
-    try:
-        _supabase_request(
-            "POST",
-            "prova_paulista_resultados?on_conflict=ano_letivo,bimestre,turma,ra",
-            json=payload,
-            headers={"Prefer": "resolution=merge-duplicates,return=representation"},
-        )
-        try:
-            _limpar_cache_supabase_completo()
-        except Exception:
-            pass
-        return True, f"{len(payload)} resultado(s) salvos no Supabase."
-    except Exception as e:
-        return False, f"Falha ao salvar no Supabase: {e}"
-
-
 def _carregar_prova_paulista_local() -> pd.DataFrame:
     fontes = []
     if SUPABASE_VALID:
@@ -14012,240 +10470,6 @@ def _carregar_prova_paulista_local() -> pd.DataFrame:
     df = pd.concat([_normalizar_dataframe_prova_paulista(f) for f in fontes], ignore_index=True)
     df = df.drop_duplicates(subset=["Ano letivo", "Bimestre", "Turma", "RA", "Estudante"], keep="last")
     return df.reset_index(drop=True)
-
-
-def _salvar_prova_paulista_local(
-    df: pd.DataFrame,
-    tentar_supabase: bool = True,
-    mesclar_com_existente: bool = False,
-) -> tuple[bool, str]:
-    df = _normalizar_dataframe_prova_paulista(df)
-    if mesclar_com_existente:
-        existente = _carregar_prova_paulista_local()
-        if isinstance(existente, pd.DataFrame) and not existente.empty:
-            df = pd.concat([existente, df], ignore_index=True)
-            df = _normalizar_dataframe_prova_paulista(df)
-            df = df.drop_duplicates(subset=["Ano letivo", "Bimestre", "Turma", "RA", "Estudante"], keep="last")
-    st.session_state["df_prova_paulista"] = df
-    st.session_state["prova_paulista_df"] = df
-    try:
-        PROVA_PAULISTA_LOCAL.parent.mkdir(parents=True, exist_ok=True)
-        df.to_json(PROVA_PAULISTA_LOCAL, orient="records", force_ascii=False, indent=2)
-    except Exception:
-        pass
-    if tentar_supabase:
-        ok, msg = _salvar_prova_paulista_supabase(df)
-        if ok:
-            return True, msg
-        return False, f"Salvo localmente. {msg}"
-    return True, "Dados salvos localmente."
-
-
-def _top10_prova_paulista(df: pd.DataFrame) -> pd.DataFrame:
-    df = _normalizar_dataframe_prova_paulista(df)
-    if df.empty:
-        return pd.DataFrame(columns=["Posição", "Estudante", "Turma", "Resultado"])
-    base = df.copy()
-    base["_resultado"] = pd.to_numeric(base["Acertos"], errors="coerce")
-    base = base.dropna(subset=["_resultado"])
-    if base.empty:
-        return pd.DataFrame(columns=["Posição", "Estudante", "Turma", "Resultado"])
-    base = base.sort_values("_resultado", ascending=False).drop_duplicates("Estudante", keep="first").head(10).reset_index(drop=True)
-    base["Posição"] = [f"{i + 1}º" for i in range(len(base))]
-    base["Resultado"] = base["_resultado"].map(lambda x: f"{x:.1f}%".replace(".0%", "%"))
-    return base[["Posição", "Estudante", "Turma", "Resultado"]]
-
-
-def _render_pagina_prova_paulista():
-    page_header("🏆 Prova Paulista", "Importação, conferência, salvamento e ranking por turma", "#2563eb")
-    df_pp = _carregar_prova_paulista_local()
-    tab_base, tab_editor, tab_top10 = st.tabs(["📥 Carregar dados", "🧾 Dados da Prova Paulista", "🏅 Top 10"])
-
-    with tab_base:
-        st.markdown("""
-        <div class="info-box" style="margin-top:0; border-left:6px solid #2563eb;">
-            <b>Primeiro escolha a turma.</b><br>
-            A planilha da Prova Paulista não traz a turma de forma segura para o sistema. Por isso, todos os registros importados serão salvos na turma selecionada abaixo.
-        </div>
-        """, unsafe_allow_html=True)
-
-        st.success("✅ CORREÇÃO ATIVA: escolha a turma antes de enviar a planilha.")
-        st.markdown("### 1) Escolha a turma que receberá os dados")
-
-        turmas_padrao_pp = [
-            "6º Ano A", "6º Ano B", "6º Ano C", "6º Ano D",
-            "7º Ano A", "7º Ano B", "7º Ano C", "7º Ano D",
-            "8º Ano A", "8º Ano B", "8º Ano C", "8º Ano D",
-            "9º Ano A", "9º Ano B", "9º Ano C", "9º Ano D",
-            "1º Ano A", "1º Ano B", "1º Ano C", "1º Ano D",
-            "2º Ano A", "2º Ano B", "2º Ano C", "2º Ano D",
-            "3º Ano A", "3º Ano B", "3º Ano C", "3º Ano D",
-        ]
-        try:
-            turmas_sistema_pp = _opcoes_turmas_sistema()
-        except Exception:
-            turmas_sistema_pp = []
-        opcoes_turma = [""] + sorted(set(turmas_sistema_pp + turmas_padrao_pp), key=ordenar_turma_tutoria)
-        col_m1, col_m2, col_m3, col_m4 = st.columns([1.35, 1.05, 0.8, 1])
-
-        with col_m1:
-            turma_sel = st.selectbox(
-                "Turma que receberá os dados",
-                opcoes_turma,
-                key="pp_turma_select",
-                format_func=_formatar_opcao_turma_select,
-                help="Escolha a sala antes de fazer o upload da planilha. A exibição separa por turno e etapa, mas salva apenas o nome da turma."
-            )
-            turma_manual = st.text_input(
-                "Ou digite a turma manualmente",
-                value="",
-                key="pp_turma_manual",
-                placeholder="Ex: 6º Ano A, 7º Ano B, 8º Ano C"
-            )
-            turma_final = turma_manual.strip() or turma_sel
-
-        with col_m2:
-            bimestre_final = st.selectbox(
-                "Bimestre",
-                ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"],
-                key="pp_bimestre"
-            )
-
-        with col_m3:
-            ano_final = st.text_input(
-                "Ano letivo",
-                value=str(datetime.now().year),
-                key="pp_ano"
-            )
-
-        meta = classificar_turma_sistema(turma_final)
-        with col_m4:
-            st.markdown("**Turma selecionada**")
-            if turma_final:
-                st.success(f"{meta['turma']} · {meta['ciclo']} · {meta['turno']}")
-            else:
-                st.warning("Selecione a turma")
-
-        st.markdown("### 2) Envie a planilha da Prova Paulista")
-        if not turma_final:
-            st.warning("Selecione ou digite a turma antes de salvar. Você até pode enviar a planilha para prévia, mas o salvamento será bloqueado sem turma.")
-
-        arquivo = st.file_uploader(
-            "Enviar planilha/PDF da Prova Paulista (.xlsx, .xls, .csv ou .pdf)",
-            type=["xlsx", "xls", "csv", "pdf"],
-            key="upload_prova_paulista_restaurada"
-        )
-
-        if arquivo is not None:
-            try:
-                novo_df = _ler_planilha_upload_ou_caminho(arquivo, arquivo.name)
-                preview = _normalizar_dataframe_prova_paulista(
-                    novo_df,
-                    turma=turma_final,
-                    bimestre=bimestre_final,
-                    ano_letivo=ano_final,
-                    arquivo_origem=arquivo.name,
-                )
-                st.session_state["prova_paulista_preview"] = preview
-            except Exception as e:
-                st.error(f"Não foi possível ler o arquivo: {e}")
-
-        preview = st.session_state.get("prova_paulista_preview", pd.DataFrame())
-        if isinstance(preview, pd.DataFrame) and not preview.empty:
-            st.markdown("### 3) Confira a prévia antes de salvar")
-            c1, c2, c3 = st.columns(3)
-            c1.metric("Registros na prévia", len(preview))
-            c2.metric("Estudantes", preview["Estudante"].astype(str).str.strip().replace("", pd.NA).dropna().nunique())
-            c3.metric("Turma que será gravada", turma_final if turma_final else "não definida")
-
-            if turma_final:
-                meta_turma = classificar_turma_sistema(turma_final)
-                preview = preview.copy()
-                preview["Turma"] = meta_turma["turma"]
-                preview["Ciclo"] = meta_turma["ciclo"]
-                preview["Turno"] = meta_turma["turno"]
-                preview["Bimestre"] = bimestre_final
-                preview["Ano letivo"] = str(ano_final)
-                st.session_state["prova_paulista_preview"] = preview
-
-            st.dataframe(preview, use_container_width=True, hide_index=True, height=520)
-
-            if st.button("💾 Salvar Prova Paulista no Supabase", type="primary", use_container_width=True, key="pp_salvar_supabase"):
-                if not turma_final:
-                    st.warning("Selecione ou digite a turma antes de salvar.")
-                else:
-                    origem = ""
-                    try:
-                        origem = str(preview.get("Arquivo origem", pd.Series([""])).iloc[0] or "")
-                    except Exception:
-                        origem = arquivo.name if arquivo is not None else ""
-                    preview_final = _normalizar_dataframe_prova_paulista(
-                        preview,
-                        turma=turma_final,
-                        bimestre=bimestre_final,
-                        ano_letivo=ano_final,
-                        arquivo_origem=origem,
-                    )
-                    ok, msg = _salvar_prova_paulista_local(preview_final, tentar_supabase=True, mesclar_com_existente=True)
-                    st.success(msg) if ok else st.warning(msg)
-                    st.session_state.pop("prova_paulista_preview", None)
-                    st.rerun()
-        elif df_pp.empty:
-            st.warning("Nenhum dado da Prova Paulista salvo ainda.")
-        else:
-            st.info("Há dados salvos. Use a aba Dados da Prova Paulista para revisar.")
-
-    with tab_editor:
-        st.markdown("### Conferir e editar dados salvos")
-        if not df_pp.empty:
-            sem_turma = df_pp["Turma"].astype(str).str.strip().eq("")
-            if sem_turma.any():
-                with st.expander("⚠️ Corrigir dados antigos sem turma", expanded=True):
-                    st.warning(f"{int(sem_turma.sum())} registro(s) estão sem turma. Escolha a turma correta para regularizar e permitir consulta por sala.")
-                    c_fix1, c_fix2, c_fix3 = st.columns([1.2, 1, 0.8])
-                    with c_fix1:
-                        turma_fix = st.selectbox("Turma dos registros sem turma", _opcoes_turmas_com_vazio(), key="pp_fix_turma", format_func=_formatar_opcao_turma_select)
-                    with c_fix2:
-                        bim_fix = st.selectbox("Bimestre desses registros", ["1º Bimestre", "2º Bimestre", "3º Bimestre", "4º Bimestre"], key="pp_fix_bim")
-                    with c_fix3:
-                        ano_fix = st.text_input("Ano letivo", value=str(datetime.now().year), key="pp_fix_ano")
-                    if st.button("✅ Aplicar turma aos registros sem turma", type="primary", use_container_width=True, key="pp_fix_aplicar"):
-                        if not turma_fix:
-                            st.warning("Selecione a turma para aplicar.")
-                        else:
-                            corrigido = df_pp.copy()
-                            meta_fix = classificar_turma_sistema(turma_fix)
-                            corrigido.loc[sem_turma, "Turma"] = meta_fix["turma"]
-                            corrigido.loc[sem_turma, "Ciclo"] = meta_fix["ciclo"]
-                            corrigido.loc[sem_turma, "Turno"] = meta_fix["turno"]
-                            corrigido.loc[sem_turma, "Bimestre"] = bim_fix
-                            corrigido.loc[sem_turma, "Ano letivo"] = str(ano_fix)
-                            ok, msg = _salvar_prova_paulista_local(corrigido, tentar_supabase=True)
-                            st.success(msg) if ok else st.warning(msg)
-                            st.rerun()
-
-        if df_pp.empty:
-            df_pp = pd.DataFrame([{c: "" for c in COLUNAS_PROVA_PAULISTA_PADRAO}])
-        editado = st.data_editor(
-            _normalizar_dataframe_prova_paulista(df_pp),
-            use_container_width=True,
-            hide_index=True,
-            height=560,
-            num_rows="dynamic",
-            key="editor_prova_paulista_restaurado",
-        )
-        if st.button("💾 Salvar alterações da Prova Paulista", type="primary", use_container_width=True):
-            ok, msg = _salvar_prova_paulista_local(editado, tentar_supabase=True)
-            st.success(msg) if ok else st.warning(msg)
-            st.rerun()
-
-    with tab_top10:
-        st.markdown("### 🏅 Top 10 da Prova Paulista")
-        ranking = _top10_prova_paulista(df_pp)
-        if ranking.empty:
-            st.info("Carregue e salve uma planilha para montar o ranking por acertos.")
-        else:
-            st.dataframe(ranking, use_container_width=True, hide_index=True, height=420)
 
 
 COLUNAS_MAPAO_PADRAO = [
@@ -14311,7 +10535,7 @@ def _extrair_mapao_de_linhas(rows: list[list[str]], turma: str = "", bimestre: s
     - total de aulas dadas da turma.
 
     A função ignora cabeçalhos administrativos e preserva essas informações no JSON
-    da coluna Componentes para alimentar Relatório dos Estudantes, Conselho e Tutoria.
+    da coluna Componentes para alimentar a Tutoria.
     """
     meta = {"ano": ano_letivo, "turma": turma, "bimestre": bimestre, "total_aulas": ""}
 
@@ -14561,74 +10785,6 @@ def _salvar_mapao_supabase(df: pd.DataFrame) -> tuple[bool, str]:
         return False, f"Falha ao salvar no Supabase: {e}"
 
 
-def _carregar_mapao_local() -> pd.DataFrame:
-    fontes = []
-    if SUPABASE_VALID:
-        try:
-            df_sup = _supabase_get_dataframe("mapao_resultados?select=ano_letivo,bimestre,turma,ciclo,turno,estudante,situacao,frequencia_percentual,faltas,faltas_anuais,notas_abaixo_cinco,componentes,total_aulas,arquivo_origem,created_at&limit=10000", "carregar mapão")
-            if not df_sup.empty:
-                df_sup = df_sup.rename(columns={
-                    "estudante": "Estudante",
-                    "turma": "Turma",
-                    "ciclo": "Ciclo",
-                    "turno": "Turno",
-                    "bimestre": "Bimestre",
-                    "ano_letivo": "Ano letivo",
-                    "situacao": "Situação",
-                    "frequencia_percentual": "Frequência (%)",
-                    "frequencia": "Frequência (%)",
-                    "faltas": "Faltas",
-                    "faltas_anuais": "Faltas anuais",
-                    "notas_abaixo_cinco": "Notas abaixo de cinco",
-                    "componentes": "Componentes",
-                    "total_aulas": "Total de Aulas",
-                    "arquivo_origem": "Arquivo origem",
-                })
-                df_sup["Componentes"] = df_sup["Componentes"].apply(lambda v: json.dumps(v, ensure_ascii=False) if isinstance(v, (dict, list)) else v)
-                fontes.append(df_sup)
-        except Exception:
-            pass
-    for chave in ["df_mapao", "mapao_df", "df_mapao_online"]:
-        obj = st.session_state.get(chave)
-        if isinstance(obj, pd.DataFrame) and not obj.empty:
-            fontes.append(obj)
-    try:
-        if MAPAO_LOCAL.exists():
-            fontes.append(pd.read_json(MAPAO_LOCAL, orient="records"))
-    except Exception:
-        pass
-    if not fontes:
-        return pd.DataFrame(columns=COLUNAS_MAPAO_PADRAO)
-    return _normalizar_dataframe_mapao(pd.concat(fontes, ignore_index=True))
-
-
-def _salvar_mapao_local(
-    df: pd.DataFrame,
-    tentar_supabase: bool = True,
-    mesclar_com_existente: bool = False,
-) -> tuple[bool, str]:
-    df = _normalizar_dataframe_mapao(df)
-    if mesclar_com_existente:
-        existente = _carregar_mapao_local()
-        if isinstance(existente, pd.DataFrame) and not existente.empty:
-            df = pd.concat([existente, df], ignore_index=True)
-            df = _normalizar_dataframe_mapao(df)
-            df = df.drop_duplicates(subset=["Ano letivo", "Bimestre", "Turma", "Estudante"], keep="last")
-    st.session_state["df_mapao"] = df
-    st.session_state["mapao_df"] = df
-    try:
-        MAPAO_LOCAL.parent.mkdir(parents=True, exist_ok=True)
-        df.to_json(MAPAO_LOCAL, orient="records", force_ascii=False, indent=2)
-    except Exception:
-        pass
-    if tentar_supabase:
-        ok, msg = _salvar_mapao_supabase(df)
-        if ok:
-            return True, msg
-        return False, f"Salvo localmente. {msg}"
-    return True, "Mapão salvo localmente."
-
-
 
 def _preparar_dataframe_para_editor_streamlit(df: pd.DataFrame) -> pd.DataFrame:
     """Evita erro pyarrow no st.data_editor ao exibir colunas mistas/JSON.
@@ -14654,7 +10810,7 @@ def _preparar_dataframe_para_editor_streamlit(df: pd.DataFrame) -> pd.DataFrame:
     return seguro
 
 def _render_pagina_mapao():
-    page_header("🗺️ Mapão", "Importe frequência, situação e componentes para Conselho e Tutoria", "#059669")
+    page_header("🗺️ Mapão", "Importe frequência, situação e componentes para Tutoria", "#059669")
     st.info("Mapão é a planilha pedagógica da turma. Mapa da Sala fica em outra página, apenas para organização dos assentos.")
     df_mapao = _carregar_mapao_local()
     aba_upload, aba_dados = st.tabs(["📥 Importar Mapão", "🧾 Dados arquivados"])
@@ -14830,57 +10986,6 @@ def _salvar_mapao_local(df: pd.DataFrame, tentar_supabase: bool = True, mesclar_
             return True, msg
         return False, f"Salvo localmente. {msg}"
     return True, "Mapão salvo localmente."
-
-
-def _filtrar_aluno_df(df: pd.DataFrame, nome: str, ra: str = "", turma: str = "") -> pd.DataFrame:
-    """Filtra aluno com RA, nome normalizado e aproximação segura dentro da mesma turma."""
-    if df is None or df.empty:
-        return pd.DataFrame()
-    base = df.copy()
-    ra_norm = _normalizar_ra_estudante(ra)
-    nome_norm = _normalizar_chave_estudante(nome)
-    turma_norm = normalizar_texto(turma)
-
-    # Primeiro limita por turma quando possível. Isso evita cruzar estudantes parecidos de salas diferentes.
-    base_turma = base
-    if turma_norm:
-        for col in ["Turma", "turma"]:
-            if col in base.columns:
-                turma_col = base[col].astype(str).apply(normalizar_texto)
-                candidato = base[turma_col == turma_norm].copy()
-                if not candidato.empty:
-                    base_turma = candidato
-                break
-
-    mask = pd.Series(False, index=base_turma.index)
-    if ra_norm:
-        for col in ["RA", "ra", "NR RA", "nr_ra"]:
-            if col in base_turma.columns:
-                mask = mask | (base_turma[col].astype(str).apply(_normalizar_ra_estudante) == ra_norm)
-
-    if nome_norm:
-        for col in ["Estudante", "estudante", "aluno", "Aluno", "nome", "Nome"]:
-            if col in base_turma.columns:
-                nomes_col = base_turma[col].astype(str).apply(_normalizar_chave_estudante)
-                mask = mask | (nomes_col == nome_norm)
-                mask = mask | nomes_col.apply(lambda x: bool(x and nome_norm and (x in nome_norm or nome_norm in x)))
-
-                # Última tentativa: similaridade alta, útil quando o Mapão vem com nome abreviado
-                # ou com parte do sobrenome diferente. Só vale dentro da turma filtrada.
-                if not mask.any():
-                    scores = nomes_col.apply(lambda x: SequenceMatcher(None, x, nome_norm).ratio() if x and nome_norm else 0)
-                    if not scores.empty and scores.max() >= 0.82:
-                        mask = scores >= scores.max()
-                break
-
-    filtrado = base_turma[mask].copy()
-    if not filtrado.empty:
-        return filtrado
-
-    # Fallback antigo, sem limitar turma, para bases que não possuem coluna Turma.
-    if base_turma is not base:
-        return _filtrar_aluno_df(base, nome, ra, "")
-    return pd.DataFrame()
 
 
 def _ranking_pontuacao_geral(
@@ -15123,319 +11228,6 @@ def _mesclar_rendimento_sem_perder_manual(rendimento_atual: dict, rendimento_aut
 # ======================================================
 # BASE INTEGRADA DE ESTUDANTES — LISTA + MAPÃO + PROVA PAULISTA
 # ======================================================
-def _df_alunos_ativos_com_ra(df_base: pd.DataFrame) -> pd.DataFrame:
-    if df_base is None or df_base.empty:
-        return pd.DataFrame(columns=["nome", "turma", "ra", "situacao"])
-    df = df_base.copy()
-    for col in ["nome", "turma", "ra", "situacao"]:
-        if col not in df.columns:
-            df[col] = ""
-    df["situacao_norm"] = df["situacao"].astype(str).apply(normalizar_texto)
-    df = df[(df["situacao_norm"].eq("") | df["situacao_norm"].str.contains("ATIVO", na=False))].copy()
-    df["ra_norm"] = df["ra"].astype(str).apply(_normalizar_ra_estudante)
-    df["nome_norm"] = df["nome"].astype(str).apply(_normalizar_chave_estudante)
-    df["turma_fmt"] = df["turma"].astype(str).apply(formatar_turma_eletiva)
-    return df
-
-def _base_estudantes_integrada_turma(turma: str, df_base_alunos: pd.DataFrame) -> pd.DataFrame:
-    turma_fmt = formatar_turma_eletiva(turma)
-    linhas = []
-    def add_linha(nome, ra, turma_valor, fonte, situacao=""):
-        nome = str(nome or "").strip()
-        ra = _normalizar_ra_estudante(ra)
-        turma_valor = formatar_turma_eletiva(turma_valor)
-        if not nome and not ra:
-            return
-        if turma_fmt and turma_valor and not _turmas_equivalentes_para_vinculo(turma_valor, turma_fmt):
-            return
-        linhas.append({"Nome": nome, "RA": ra, "Turma": turma_valor or turma_fmt, "Situação": situacao, "Fonte": fonte})
-
-    base_ativos = _df_alunos_ativos_com_ra(df_base_alunos)
-    if not base_ativos.empty:
-        for _, r in base_ativos.iterrows():
-            add_linha(r.get("nome", ""), r.get("ra", ""), r.get("turma", ""), "Lista oficial", r.get("situacao", "Ativo"))
-
-    try:
-        df_m = _carregar_mapao_local()
-        if isinstance(df_m, pd.DataFrame) and not df_m.empty:
-            for _, r in df_m.iterrows():
-                add_linha(r.get("Estudante", r.get("nome", r.get("Nome", ""))), r.get("RA", r.get("ra", r.get("NR RA", ""))), r.get("Turma", r.get("turma", "")), "Mapão", r.get("Situação", r.get("situacao", "")))
-    except Exception as e:
-        logger.warning(f"Nao foi possivel compor base integrada do Mapao: {e}")
-
-    try:
-        df_pp = _carregar_prova_paulista_local()
-        if isinstance(df_pp, pd.DataFrame) and not df_pp.empty:
-            for _, r in df_pp.iterrows():
-                add_linha(r.get("Estudante", r.get("nome", r.get("Nome", ""))), r.get("RA", r.get("ra", r.get("NR RA", ""))), r.get("Turma", r.get("turma", "")), "Prova Paulista", r.get("Situação", r.get("situacao", "")))
-    except Exception as e:
-        logger.warning(f"Nao foi possivel compor base integrada da Prova Paulista: {e}")
-
-    if not linhas:
-        return pd.DataFrame(columns=["Nome", "RA", "Turma", "Situação", "Fontes"])
-    df = pd.DataFrame(linhas)
-    df["chave"] = df.apply(lambda r: r["RA"] if r["RA"] else f"{_normalizar_chave_estudante(r['Nome'])}|{normalizar_texto(r['Turma'])}", axis=1)
-    agregado = []
-    for _, g in df.groupby("chave", dropna=False):
-        nome = next((x for x in g["Nome"].astype(str).tolist() if x.strip()), "")
-        ra = next((x for x in g["RA"].astype(str).tolist() if x.strip()), "")
-        turma_g = next((x for x in g["Turma"].astype(str).tolist() if x.strip()), turma_fmt)
-        situacao = next((x for x in g["Situação"].astype(str).tolist() if x.strip()), "")
-        fontes = ", ".join(sorted(set(g["Fonte"].astype(str).tolist())))
-        agregado.append({"Nome": nome, "RA": ra, "Turma": turma_g, "Situação": situacao or "Ativo/sem informação", "Fontes": fontes})
-    return pd.DataFrame(agregado).sort_values(["Turma", "Nome", "RA"]).reset_index(drop=True)
-
-def _render_estudantes_fora_da_lista_oficial(turma: str, df_base_alunos: pd.DataFrame):
-    df_integrada = _base_estudantes_integrada_turma(turma, df_base_alunos)
-    if df_integrada.empty:
-        return
-    base = _df_alunos_ativos_com_ra(df_base_alunos)
-    if base.empty:
-        presentes = set()
-    else:
-        presentes = set(base.apply(lambda r: r["ra_norm"] if r["ra_norm"] else f"{r['nome_norm']}|{normalizar_texto(r['turma_fmt'])}", axis=1).tolist())
-    df_integrada["chave"] = df_integrada.apply(lambda r: _normalizar_ra_estudante(r["RA"]) if _normalizar_ra_estudante(r["RA"]) else f"{_normalizar_chave_estudante(r['Nome'])}|{normalizar_texto(formatar_turma_eletiva(r['Turma']))}", axis=1)
-    pendentes = df_integrada[~df_integrada["chave"].isin(presentes)].drop(columns=["chave"], errors="ignore")
-    if not pendentes.empty:
-        with st.expander(f"⚠️ Estudantes encontrados no Mapão/Prova Paulista, mas ausentes da lista oficial da turma {turma}", expanded=False):
-            st.caption("Conferência para atualizar a lista oficial sem perder RA. Exibe Nome, RA, Turma e origem onde o estudante apareceu.")
-            st.dataframe(pendentes[["Nome", "RA", "Turma", "Situação", "Fontes"]], use_container_width=True, hide_index=True, height=260)
-
-# ======================================================
-# LISTA PROVISÓRIA DE TUTORIA — UPLOAD, EDIÇÃO E IMPRESSÃO
-# ======================================================
-# Esta área é propositalmente independente:
-# - NÃO grava no Supabase
-# - NÃO altera a Tutoria oficial
-# - NÃO usa cache persistente
-# - serve apenas para montar, editar e imprimir listas temporárias
-
-def _lp_normalizar_texto(valor):
-    if valor is None:
-        return ""
-    texto = str(valor).strip()
-    texto = unicodedata.normalize("NFKD", texto)
-    texto = "".join(c for c in texto if not unicodedata.combining(c))
-    texto = re.sub(r"\s+", " ", texto)
-    return texto.upper().strip()
-
-
-def _lp_limpar_ra(valor):
-    if pd.isna(valor):
-        return ""
-    texto = str(valor).strip()
-    texto = re.sub(r"\.0$", "", texto)
-    texto = re.sub(r"\D", "", texto)
-    return texto
-
-
-
-def _lp_extrair_texto_pdf_bytes(bruto: bytes) -> str:
-    """Extrai texto de PDF sem gravar nada no banco. Tenta PyMuPDF e depois pypdf/PyPDF2."""
-    texto = ""
-    try:
-        import fitz  # PyMuPDF
-        with fitz.open(stream=bruto, filetype="pdf") as doc:
-            partes = []
-            for pagina in doc:
-                partes.append(pagina.get_text("text") or "")
-            texto = "\n".join(partes)
-    except Exception:
-        texto = ""
-    if texto.strip():
-        return texto
-    try:
-        try:
-            from pypdf import PdfReader
-        except Exception:
-            from PyPDF2 import PdfReader
-        reader = PdfReader(BytesIO(bruto))
-        partes = []
-        for pagina in reader.pages:
-            try:
-                partes.append(pagina.extract_text() or "")
-            except Exception:
-                pass
-        texto = "\n".join(partes)
-    except Exception:
-        texto = ""
-    return texto
-
-
-def _lp_nome_valido_linha_pdf(nome: str) -> bool:
-    nome_n = _lp_normalizar_texto(nome)
-    if not nome_n or len(nome_n) < 6:
-        return False
-    bloqueios = [
-        "LISTA", "TUTORIA", "TURMA", "PROFESSOR", "RESPONSAVEL", "RESPONSÁVEL",
-        "SECRETARIA", "ESCOLA", "SISTEMA", "CONVIVA", "DATA", "PAGINA", "PÁGINA",
-        "NOME", "ALUNO", "ESTUDANTE", "TOTAL", "ASSINATURA", "COORDENACAO", "COORDENAÇÃO",
-    ]
-    if any(b in nome_n for b in bloqueios):
-        return False
-    # exige pelo menos duas partes para evitar capturar apelidos/cabeçalhos
-    return len([x for x in nome_n.split() if x]) >= 2
-
-
-def _lp_titulo_nome(valor: str) -> str:
-    valor = re.sub(r"\s+", " ", str(valor or "").strip())
-    if not valor:
-        return ""
-    # Mantém siglas muito curtas; melhora nomes em caixa baixa/alta para impressão.
-    partes = []
-    minusculas = {"da", "de", "do", "das", "dos", "e"}
-    for pedaco in valor.split():
-        p = pedaco.strip()
-        if not p:
-            continue
-        if len(p) <= 2 and p.isupper():
-            partes.append(p)
-        elif p.lower() in minusculas:
-            partes.append(p.lower())
-        else:
-            partes.append(p[:1].upper() + p[1:].lower())
-    return " ".join(partes)
-
-
-def _lp_pdf_para_dataframe(bruto: bytes) -> pd.DataFrame:
-    """Transforma PDF de lista de tutoria em tabela editável.
-
-    Procura linhas no padrão: ESTUDANTE | TURMA | RESPONSÁVEL/TUTOR(A).
-    Não salva nada. A tabela final pode ser corrigida manualmente no editor.
-    """
-    texto = _lp_extrair_texto_pdf_bytes(bruto)
-    colunas = ["Nº", "Nome", "RA", "Turma", "Responsável/Tutor(a)", "Situação/Observação"]
-    if not texto.strip():
-        return pd.DataFrame(columns=colunas)
-
-    turma_re = re.compile(
-        r"(?P<turma>\b\d{1,2}\s*[º°oO]?\s*(?:ANO\s*)?[A-Z](?:\s*-\s*TEC)?\b)",
-        flags=re.IGNORECASE,
-    )
-    linhas_saida = []
-    linhas = [re.sub(r"\s+", " ", x).strip() for x in texto.splitlines()]
-    for linha in linhas:
-        if not linha or len(linha) < 8:
-            continue
-        linha_norm = _lp_normalizar_texto(linha)
-        if any(cab in linha_norm for cab in ["NOME DO ALUNO", "FICHA DE", "RENDIMENTO", "COMPONENTE CURRICULAR"]):
-            continue
-        m = turma_re.search(linha)
-        if not m:
-            continue
-        nome = linha[:m.start()].strip(" -|;:\t")
-        turma = m.group("turma").strip()
-        resto = linha[m.end():].strip(" -|;:\t")
-        # Remove números soltos de posição/chamada no começo do nome, se houver.
-        nome = re.sub(r"^\d+\s+", "", nome).strip()
-        if not _lp_nome_valido_linha_pdf(nome):
-            continue
-        # Quando o PDF veio com RA na frente ou atrás, captura e limpa.
-        ra = ""
-        possiveis_ra = re.findall(r"\b\d{8,13}\b", linha)
-        if possiveis_ra:
-            ra = _lp_limpar_ra(possiveis_ra[0])
-            nome = re.sub(r"\b" + re.escape(possiveis_ra[0]) + r"\b", "", nome).strip()
-            resto = re.sub(r"\b" + re.escape(possiveis_ra[0]) + r"\b", "", resto).strip()
-        tutor = resto.strip()
-        # Limita tutor a texto plausível; evita restos de rodapé/página.
-        tutor = re.sub(r"\s+", " ", tutor).strip(" -|;:")
-        if _lp_normalizar_texto(tutor) in {"", "TUTOR", "PROFESSOR", "RESPONSAVEL", "RESPONSÁVEL"}:
-            tutor = ""
-        linhas_saida.append({
-            "Nº": len(linhas_saida) + 1,
-            "Nome": _lp_titulo_nome(nome),
-            "RA": ra,
-            "Turma": turma.replace("o", "º").replace("O", "º"),
-            "Responsável/Tutor(a)": _lp_titulo_nome(tutor),
-            "Situação/Observação": "Extraído do PDF",
-        })
-
-    if not linhas_saida:
-        return pd.DataFrame(columns=colunas)
-    df = pd.DataFrame(linhas_saida)
-    # Remove duplicidade do PDF por RA, ou por Nome+Turma quando não há RA.
-    df["_chave"] = df.apply(
-        lambda r: str(r.get("RA", "")).strip() if str(r.get("RA", "")).strip() else (_lp_normalizar_texto(r.get("Nome", "")) + "|" + _lp_normalizar_texto(r.get("Turma", ""))),
-        axis=1,
-    )
-    df = df.drop_duplicates("_chave", keep="first").drop(columns=["_chave"], errors="ignore").reset_index(drop=True)
-    df["Nº"] = range(1, len(df) + 1)
-    return df[colunas]
-
-def _lp_ler_upload(arquivo):
-    nome = str(getattr(arquivo, "name", "")).lower()
-    if nome.endswith(".csv"):
-        bruto = arquivo.getvalue()
-        for sep in [";", ",", "\t", "|"]:
-            for enc in ["utf-8-sig", "latin1", "cp1252"]:
-                try:
-                    df = pd.read_csv(BytesIO(bruto), sep=sep, encoding=enc)
-                    if df.shape[1] >= 2:
-                        return df
-                except Exception:
-                    pass
-        return pd.read_csv(BytesIO(bruto), sep=None, engine="python")
-    if nome.endswith((".xlsx", ".xls")):
-        return pd.read_excel(arquivo)
-    if nome.endswith(".pdf"):
-        return _lp_pdf_para_dataframe(arquivo.getvalue())
-    raise ValueError("Formato não aceito. Use CSV, XLS, XLSX ou PDF.")
-
-
-def _lp_detectar_coluna(colunas, candidatos):
-    mapa = {_lp_normalizar_texto(c): c for c in colunas}
-    for candidato in candidatos:
-        alvo = _lp_normalizar_texto(candidato)
-        for chave, original in mapa.items():
-            if alvo == chave or alvo in chave or chave in alvo:
-                return original
-    return None
-
-
-def _lp_normalizar_lista(df):
-    colunas_padrao = ["Nº", "Nome", "RA", "Turma", "Responsável/Tutor(a)", "Situação/Observação"]
-    if df is None or df.empty:
-        return pd.DataFrame(columns=colunas_padrao)
-
-    df = df.copy()
-    df.columns = [str(c).strip() for c in df.columns]
-
-    col_nome = _lp_detectar_coluna(df.columns, [
-        "Nome", "Nome do Aluno", "Aluno", "Estudante", "Nomes", "Lista de Alunos"
-    ])
-    col_ra = _lp_detectar_coluna(df.columns, [
-        "RA", "R.A", "Registro do Aluno", "NR RA", "Número RA", "Numero RA"
-    ])
-    col_turma = _lp_detectar_coluna(df.columns, [
-        "Turma", "Ano/Série", "Serie", "Série", "Ano Serie", "Ano/Série"
-    ])
-    col_situacao = _lp_detectar_coluna(df.columns, [
-        "Situação", "Situacao", "Situação do Aluno", "Status", "Observação", "Observacao"
-    ])
-    col_tutor = _lp_detectar_coluna(df.columns, [
-        "Responsável", "Responsavel", "Tutor", "Tutora", "Professor", "Professor(a)", "Professora", "Nome do responsável"
-    ])
-    col_numero = _lp_detectar_coluna(df.columns, [
-        "Nº", "N°", "Numero", "Número", "Chamada", "Nº de chamada"
-    ])
-
-    base = pd.DataFrame()
-    base["Nome"] = df[col_nome].astype(str).str.strip() if col_nome else ""
-    base["RA"] = df[col_ra].apply(_lp_limpar_ra) if col_ra else ""
-    base["Turma"] = df[col_turma].astype(str).str.strip() if col_turma else ""
-    base["Responsável/Tutor(a)"] = df[col_tutor].astype(str).str.strip() if col_tutor else ""
-    base["Situação/Observação"] = df[col_situacao].astype(str).str.strip() if col_situacao else ""
-    base["Nº"] = df[col_numero] if col_numero else range(1, len(base) + 1)
-
-    base = base[colunas_padrao]
-    base = base.replace({"nan": "", "NaN": "", "None": "", "<NA>": ""})
-    base = base[base["Nome"].astype(str).str.strip() != ""].reset_index(drop=True)
-    if "Nº" not in base.columns or base["Nº"].astype(str).str.strip().eq("").all():
-        base["Nº"] = range(1, len(base) + 1)
-    return base[colunas_padrao]
-
-
 def _lp_excel_bytes(df):
     saida = BytesIO()
     with pd.ExcelWriter(saida, engine="openpyxl") as writer:
@@ -15450,304 +11242,6 @@ def _lp_excel_bytes(df):
     saida.seek(0)
     return saida.getvalue()
 
-
-def _lp_html_impressao(df, titulo, responsavel, turma, observacoes):
-    linhas = []
-    for _, row in df.iterrows():
-        linhas.append(f"""
-        <tr>
-            <td>{html.escape(str(row.get('Nº', '')))}</td>
-            <td>{html.escape(str(row.get('Nome', '')))}</td>
-            <td>{html.escape(str(row.get('RA', '')))}</td>
-            <td>{html.escape(str(row.get('Turma', '')))}</td>
-            <td>{html.escape(str(row.get('Responsável/Tutor(a)', '')))}</td>
-            <td>{html.escape(str(row.get('Situação/Observação', '')))}</td>
-        </tr>
-        """)
-
-    data_geracao = datetime.now().strftime("%d/%m/%Y %H:%M")
-    return f"""
-    <!doctype html>
-    <html lang="pt-br">
-    <head>
-    <meta charset="utf-8">
-    <title>{html.escape(titulo)}</title>
-    <style>
-        @page {{ size: A4; margin: 1.2cm; }}
-        body {{ font-family: Arial, sans-serif; color: #111827; }}
-        .no-print {{ margin: 10px 0 20px 0; }}
-        @media print {{ .no-print {{ display: none; }} }}
-        .cabecalho {{ text-align: center; border-bottom: 2px solid #111827; padding-bottom: 8px; margin-bottom: 12px; }}
-        h1 {{ margin: 0; font-size: 19px; }}
-        h2 {{ margin: 4px 0 0 0; font-size: 14px; }}
-        .meta {{ display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin: 12px 0; font-size: 12px; }}
-        .obs {{ margin: 10px 0; font-size: 12px; }}
-        table {{ width: 100%; border-collapse: collapse; font-size: 11px; }}
-        th {{ background: #e5e7eb; border: 1px solid #111827; padding: 5px; text-align: left; }}
-        td {{ border: 1px solid #111827; padding: 5px; vertical-align: top; }}
-        .assinaturas {{ margin-top: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }}
-        .linha {{ border-top: 1px solid #111827; text-align: center; padding-top: 4px; font-size: 11px; }}
-    </style>
-    </head>
-    <body>
-        <div class="no-print"><button onclick="window.print()">Imprimir</button></div>
-        <div class="cabecalho">
-            <h1>{html.escape(ESCOLA_NOME_EXIBICAO)}</h1>
-            <h2>{html.escape(titulo)}</h2>
-        </div>
-        <div class="meta">
-            <div><b>Responsável/Tutor(a):</b> {html.escape(str(responsavel))}</div>
-            <div><b>Turma:</b> {html.escape(str(turma))}</div>
-            <div><b>Quantidade:</b> {len(df)} estudante(s)</div>
-            <div><b>Data:</b> {data_geracao}</div>
-        </div>
-        <div class="obs"><b>Observações:</b> {html.escape(str(observacoes))}</div>
-        <table>
-            <thead>
-                <tr>
-                    <th style="width:6%;">Nº</th>
-                    <th>Nome</th>
-                    <th style="width:18%;">RA</th>
-                    <th style="width:13%;">Turma</th>
-                    <th style="width:22%;">Responsável/Tutor(a)</th>
-                    <th style="width:20%;">Situação/Observação</th>
-                </tr>
-            </thead>
-            <tbody>{''.join(linhas)}</tbody>
-        </table>
-        <div class="assinaturas">
-            <div class="linha">Assinatura do(a) responsável</div>
-            <div class="linha">Coordenação/Gestão</div>
-        </div>
-    </body>
-    </html>
-    """
-
-
-def _lp_pdf_bytes(df, titulo, responsavel, turma, observacoes):
-    saida = BytesIO()
-    doc = SimpleDocTemplate(saida, pagesize=A4, rightMargin=28, leftMargin=28, topMargin=28, bottomMargin=28)
-    estilos = getSampleStyleSheet()
-    estilo_titulo = ParagraphStyle(
-        "LP_Titulo",
-        parent=estilos["Title"],
-        alignment=TA_CENTER,
-        fontSize=14,
-        leading=17,
-        spaceAfter=6,
-    )
-    estilo_pequeno = ParagraphStyle(
-        "LP_Pequeno",
-        parent=estilos["Normal"],
-        fontSize=8,
-        leading=10,
-    )
-
-    elementos = []
-    elementos.append(Paragraph(html.escape(ESCOLA_NOME_EXIBICAO), estilo_titulo))
-    elementos.append(Paragraph(html.escape(titulo), estilo_pequeno))
-    elementos.append(Spacer(1, 8))
-
-    meta = [
-        [Paragraph("<b>Responsável/Tutor(a):</b>", estilo_pequeno), Paragraph(html.escape(str(responsavel)), estilo_pequeno),
-         Paragraph("<b>Turma:</b>", estilo_pequeno), Paragraph(html.escape(str(turma)), estilo_pequeno)],
-        [Paragraph("<b>Quantidade:</b>", estilo_pequeno), Paragraph(str(len(df)), estilo_pequeno),
-         Paragraph("<b>Data:</b>", estilo_pequeno), Paragraph(datetime.now().strftime("%d/%m/%Y %H:%M"), estilo_pequeno)],
-    ]
-    tabela_meta = Table(meta, colWidths=[85, 180, 55, 130])
-    tabela_meta.setStyle(TableStyle([
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
-        ("BACKGROUND", (0, 0), (0, -1), colors.whitesmoke),
-        ("BACKGROUND", (2, 0), (2, -1), colors.whitesmoke),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-    ]))
-    elementos.append(tabela_meta)
-    elementos.append(Spacer(1, 8))
-    elementos.append(Paragraph(f"<b>Observações:</b> {html.escape(str(observacoes))}", estilo_pequeno))
-    elementos.append(Spacer(1, 8))
-
-    dados = [["Nº", "Nome", "RA", "Turma", "Responsável/Tutor(a)", "Situação/Observação"]]
-    for _, row in df.iterrows():
-        dados.append([
-            str(row.get("Nº", "")),
-            Paragraph(html.escape(str(row.get("Nome", ""))), estilo_pequeno),
-            str(row.get("RA", "")),
-            str(row.get("Turma", "")),
-            Paragraph(html.escape(str(row.get("Responsável/Tutor(a)", ""))), estilo_pequeno),
-            Paragraph(html.escape(str(row.get("Situação/Observação", ""))), estilo_pequeno),
-        ])
-
-    tabela = Table(dados, colWidths=[25, 165, 70, 58, 105, 100], repeatRows=1)
-    tabela.setStyle(TableStyle([
-        ("GRID", (0, 0), (-1, -1), 0.4, colors.black),
-        ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 7),
-        ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("ALIGN", (0, 0), (0, -1), "CENTER"),
-    ]))
-    elementos.append(tabela)
-    elementos.append(Spacer(1, 22))
-    elementos.append(Paragraph("__________________________________________      __________________________________________", estilo_pequeno))
-    elementos.append(Paragraph("Assinatura do(a) responsável                    Coordenação/Gestão", estilo_pequeno))
-    doc.build(elementos)
-    saida.seek(0)
-    return saida.getvalue()
-
-
-def _render_pagina_lista_provisoria_tutoria():
-    page_header(
-        "Lista Provisória de Tutoria",
-        "Upload, edição e impressão temporária de listas. Esta página não altera a Tutoria oficial e não salva no Supabase.",
-        "#0ea5e9",
-    )
-
-    st.info("Uso emergencial: os dados desta página ficam somente nesta sessão e nos arquivos baixados. Nada é gravado no banco.")
-
-    col_a, col_b, col_c = st.columns([1.3, 1, 1])
-    with col_a:
-        titulo = st.text_input("Título da lista", value="Lista Provisória de Tutoria", key="lp_titulo")
-    with col_b:
-        responsavel = st.text_input("Responsável/Tutor(a)", value="", key="lp_responsavel")
-    with col_c:
-        turma_padrao = st.text_input("Turma", value="", key="lp_turma")
-
-    observacoes = st.text_area("Observações para impressão", value="", height=70, key="lp_observacoes")
-
-    arquivo = st.file_uploader(
-        "Envie a lista provisória",
-        type=["csv", "xls", "xlsx", "pdf"],
-        key="lp_upload_lista_tutoria",
-        help="Aceita CSV, XLS, XLSX e PDF. No PDF, tenta buscar estudantes, turma e responsável/tutor(a) para você editar antes de imprimir.",
-    )
-
-    if arquivo is None:
-        st.warning("Envie uma lista em CSV, XLS, XLSX ou PDF para começar.")
-        modelo = pd.DataFrame({
-            "Nº": [1, 2],
-            "Nome": ["EXEMPLO DE ESTUDANTE 1", "EXEMPLO DE ESTUDANTE 2"],
-            "RA": ["000000000", "111111111"],
-            "Turma": ["8º A", "8º A"],
-            "Responsável/Tutor(a)": ["", ""],
-            "Situação/Observação": ["", ""],
-        })
-        st.download_button(
-            "📥 Baixar modelo em Excel",
-            data=_lp_excel_bytes(modelo),
-            file_name="modelo_lista_provisoria_tutoria.xlsx",
-            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            use_container_width=True,
-            key="lp_download_modelo",
-        )
-        return
-
-    try:
-        df_raw = _lp_ler_upload(arquivo)
-        df_base = _lp_normalizar_lista(df_raw)
-        if turma_padrao.strip():
-            df_base.loc[df_base["Turma"].astype(str).str.strip() == "", "Turma"] = turma_padrao.strip()
-
-        st.success(f"Arquivo carregado com {len(df_base)} estudante(s). Edite a tabela antes de imprimir.")
-        col_filtro_lp1, col_filtro_lp2 = st.columns(2)
-        with col_filtro_lp1:
-            lp_ocultar_tutor_simples = st.checkbox(
-                "Ocultar linhas com responsável/tutor(a) escrito só com primeiro nome",
-                value=False,
-                key="lp_ocultar_tutor_simples",
-                help="Use se o PDF vier com Rose, Erika, Elaine etc. e isso estiver causando duplicidade. Não apaga nada; só filtra nesta impressão provisória.",
-            )
-        with col_filtro_lp2:
-            lp_remover_duplicados = st.checkbox(
-                "Remover estudantes duplicados nesta lista",
-                value=True,
-                key="lp_remover_duplicados",
-                help="Usa RA; se não houver RA, usa Nome + Turma.",
-            )
-        if "Responsável/Tutor(a)" not in df_base.columns:
-            df_base["Responsável/Tutor(a)"] = ""
-
-        editado = st.data_editor(
-            df_base,
-            use_container_width=True,
-            hide_index=True,
-            num_rows="dynamic",
-            height=500,
-            key="lp_editor_lista_tutoria",
-        )
-
-        editado = editado.copy().replace({pd.NA: "", None: ""})
-        for col_obrigatoria in ["Nº", "Nome", "RA", "Turma", "Responsável/Tutor(a)", "Situação/Observação"]:
-            if col_obrigatoria not in editado.columns:
-                editado[col_obrigatoria] = ""
-        editado["Nome"] = editado["Nome"].astype(str).str.strip()
-        editado = editado[editado["Nome"] != ""].reset_index(drop=True)
-
-        removidos_lp = []
-        if lp_ocultar_tutor_simples and "Responsável/Tutor(a)" in editado.columns:
-            mask_tutor_simples = editado["Responsável/Tutor(a)"].astype(str).apply(lambda x: len([p for p in str(x).strip().split() if p]) == 1)
-            if mask_tutor_simples.any():
-                tmp = editado[mask_tutor_simples].copy()
-                tmp["Motivo"] = "Responsável/Tutor(a) com apenas um nome"
-                removidos_lp.append(tmp)
-                editado = editado[~mask_tutor_simples].copy()
-        if lp_remover_duplicados and not editado.empty:
-            chaves = editado.apply(lambda r: str(r.get("RA", "")).strip() if str(r.get("RA", "")).strip() else (_lp_normalizar_texto(r.get("Nome", "")) + "|" + _lp_normalizar_texto(r.get("Turma", ""))), axis=1)
-            mask_dup = chaves.duplicated(keep="first")
-            if mask_dup.any():
-                tmp = editado[mask_dup].copy()
-                tmp["Motivo"] = "Estudante duplicado na lista provisória"
-                removidos_lp.append(tmp)
-                editado = editado[~mask_dup].copy()
-        editado = editado.reset_index(drop=True)
-        if not editado.empty:
-            editado["Nº"] = range(1, len(editado) + 1)
-        st.caption(f"Lista pronta para impressão: {len(editado)} estudante(s).")
-        if removidos_lp:
-            with st.expander("⚠️ Linhas ocultadas/removidas somente nesta impressão provisória", expanded=False):
-                st.dataframe(pd.concat(removidos_lp, ignore_index=True), use_container_width=True, hide_index=True)
-
-        st.markdown("### Baixar / imprimir")
-        c1, c2, c3 = st.columns(3)
-
-        with c1:
-            st.download_button(
-                "📊 Baixar Excel editado",
-                data=_lp_excel_bytes(editado),
-                file_name=f"lista_tutoria_provisoria_{datetime.now().strftime('%Y%m%d_%H%M')}.xlsx",
-                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                use_container_width=True,
-                key="lp_download_excel",
-            )
-
-        html_doc = _lp_html_impressao(editado, titulo, responsavel, turma_padrao, observacoes)
-        with c2:
-            st.download_button(
-                "🌐 Baixar HTML para impressão",
-                data=html_doc.encode("utf-8"),
-                file_name=f"lista_tutoria_provisoria_{datetime.now().strftime('%Y%m%d_%H%M')}.html",
-                mime="text/html",
-                use_container_width=True,
-                key="lp_download_html",
-            )
-
-        with c3:
-            try:
-                st.download_button(
-                    "🖨️ Baixar PDF",
-                    data=_lp_pdf_bytes(editado, titulo, responsavel, turma_padrao, observacoes),
-                    file_name=f"lista_tutoria_provisoria_{datetime.now().strftime('%Y%m%d_%H%M')}.pdf",
-                    mime="application/pdf",
-                    use_container_width=True,
-                    key="lp_download_pdf",
-                )
-            except Exception as e:
-                st.warning(f"PDF indisponível neste ambiente: {e}")
-
-        with st.expander("Prévia da impressão em HTML", expanded=False):
-            components.html(html_doc, height=650, scrolling=True)
-
-    except Exception as e:
-        st.error(f"Não foi possível processar o arquivo: {e}")
 
 if menu == "🏠 Dashboard":
     # ── Header no modelo SED, mantendo identidade do sistema ──
@@ -15801,9 +11295,7 @@ if menu == "🏠 Dashboard":
         <div style="margin-bottom:.75rem;font-family:'Nunito',sans-serif;color:#22385f;font-size:1rem;font-weight:900;">Plataformas do Sistema Conviva</div>
         <div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:.6rem;">
-                <div style="min-height:58px;padding:.7rem .8rem;border-radius:8px;background:#eff6ff;border-left:5px solid #2563eb;display:flex;flex-direction:column;justify-content:center;"><span style="color:#1e293b;font-weight:850;">Registrar Ocorrência ↗</span><span style="margin-top:.2rem;color:#64748b;font-size:.83rem;">Registro rápido e padronizado</span></div>
                 <div style="min-height:58px;padding:.7rem .8rem;border-radius:8px;background:#ecfdf5;border-left:5px solid #059669;display:flex;flex-direction:column;justify-content:center;"><span style="color:#1e293b;font-weight:850;">Caderno de Tutoria ↗</span><span style="margin-top:.2rem;color:#64748b;font-size:.83rem;">Acompanhamento individual e coletivo</span></div>
-                <div style="min-height:58px;padding:.7rem .8rem;border-radius:8px;background:#ecfeff;border-left:5px solid #0891b2;display:flex;flex-direction:column;justify-content:center;"><span style="color:#1e293b;font-weight:850;">Lista de Alunos ↗</span><span style="margin-top:.2rem;color:#64748b;font-size:.83rem;">Consulta e gestão de estudantes</span></div>
                 <div style="min-height:58px;padding:.7rem .8rem;border-radius:8px;background:#fff1f2;border-left:5px solid #e11d48;display:flex;flex-direction:column;justify-content:center;"><span style="color:#1e293b;font-weight:850;">Comunicado aos Pais ↗</span><span style="margin-top:.2rem;color:#64748b;font-size:.83rem;">Geração de comunicados</span></div>
                 <div style="min-height:58px;padding:.7rem .8rem;border-radius:8px;background:#f8fafc;border-left:5px solid #64748b;display:flex;flex-direction:column;justify-content:center;"><span style="color:#1e293b;font-weight:850;">Relatórios ↗</span><span style="margin-top:.2rem;color:#64748b;font-size:.83rem;">Histórico pedagógico e evidências</span></div>
                 <div style="min-height:58px;padding:.7rem .8rem;border-radius:8px;background:linear-gradient(135deg,#fff7ed,#ecfeff);border-left:5px solid #a855f7;display:flex;flex-direction:column;justify-content:center;"><span style="color:#1e293b;font-weight:850;">IA Conviva ↗</span><span style="margin-top:.2rem;color:#64748b;font-size:.83rem;">Reescrita pedagógica humanizada</span></div>
@@ -15971,20 +11463,12 @@ if menu == "🏠 Dashboard":
     </div>
     """, unsafe_allow_html=True)
 
-    col1, col2, col3, col4, col5 = st.columns(5)
+    col1, col2 = st.columns(2)
     with col1:
-        if st.button("📝 Nova Ocorrência", use_container_width=True, type="primary", key="quick_ocorrencia"):
-            st.session_state.pagina_atual = "📝 Registrar Ocorrência"
-            st.rerun()
-    with col2:
-        if st.button("👥 Ver Alunos", use_container_width=True, key="quick_alunos"):
-            st.session_state.pagina_atual = "👥 Alunos e Turmas"
-            st.rerun()
-    with col3:
         if st.button("📅 Agendar Espaço", use_container_width=True, key="quick_agendamento"):
             st.session_state.pagina_atual = "📅 Agendamento de Espaços"
             st.rerun()
-    with col4:
+    with col2:
         if st.button("📊 Relatórios", use_container_width=True, key="quick_relatorios"):
             st.session_state.pagina_atual = "📊 Gráficos e Indicadores"
             st.rerun()
@@ -16193,2207 +11677,6 @@ if menu == "🏠 Dashboard":
         </div>
         """, unsafe_allow_html=True)
     # ======================================================
-# PÁGINA 👨‍👩‍👧 PORTAL DO RESPONSÁVEL (COMPLETA)
-# ======================================================
-
-elif menu == "🏆 Prova Paulista":
-    _render_pagina_prova_paulista()
-
-elif menu == "👨‍👩‍👧 Portal do Responsável":
-    require_access("parent")
-    page_header("👨‍👩‍👧 Portal do Responsável", "Acesso seguro para pais e responsáveis", "#7c3aed")
-    
-    st.markdown("""
-    <div style="
-        background:linear-gradient(135deg,#f5f3ff,#ede9fe);
-        border:1.5px solid #c4b5fd; border-left:5px solid #7c3aed;
-        border-radius:16px; padding:1.25rem 1.5rem; margin-bottom:1.5rem;
-        box-shadow:0 4px 12px rgba(124,58,237,0.08);
-    ">
-        <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.35rem;">
-            <span style="font-size:1.2rem;">🔐</span>
-            <b style="font-family:'Nunito',sans-serif;font-size:1rem;color:#4c1d95;">Acesso Restrito ao Responsável</b>
-        </div>
-        <p style="margin:0;color:#6d28d9;font-size:0.9rem;">
-            A conta autenticada acessa somente as informações do estudante vinculado.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    ra_autorizado = ACCESS_CONTEXT.student_ra
-    aluno_encontrado = df_alunos[df_alunos["ra"].astype(str) == ra_autorizado] if not df_alunos.empty else pd.DataFrame()
-    if aluno_encontrado.empty:
-        st.error("O estudante vinculado a esta conta nao foi encontrado.")
-    else:
-        aluno = aluno_encontrado.iloc[0]
-        st.success(f"Bem-vindo, responsavel por **{aluno['nome']}**!")
-        st.markdown("---")
-        st.subheader("Informacoes do Aluno")
-        st.write(f"Nome: {aluno['nome']}")
-        st.write(f"RA: {aluno['ra']}")
-        st.write(f"Turma: {aluno.get('turma', '')}")
-
-        ocorr_aluno = df_ocorrencias[df_ocorrencias["ra"].astype(str) == str(aluno["ra"])] if not df_ocorrencias.empty else pd.DataFrame()
-        if ocorr_aluno.empty:
-            st.info("Nenhuma ocorrencia registrada para este aluno.")
-        else:
-            st.write("Ocorrencias recentes:")
-            cols_show = [c for c in ["data", "categoria", "gravidade", "professor"] if c in ocorr_aluno.columns]
-            st.dataframe(ocorr_aluno[cols_show].head(20), use_container_width=True, hide_index=True)
-
-# ======================================================
-# PAGINA REGISTRAR OCORRENCIA
-# ======================================================
-
-elif "REGISTRAR OCORR" in normalizar_texto(menu):
-    page_header("Registro de Ocorrência", "Cadastre ocorrências com Protocolo 179", "#dc2626")
-
-    if df_alunos.empty:
-        st.warning("Cadastre alunos antes de registrar ocorrencias.")
-        st.stop()
-    if df_professores.empty:
-        st.warning("Cadastre ao menos um professor antes de registrar ocorrencias.")
-        st.stop()
-
-    tz_sp = pytz.timezone("America/Sao_Paulo")
-    agora = datetime.now(tz_sp)
-
-    c1, c2 = st.columns(2)
-    with c1:
-        data_fato = st.date_input("Data do fato", value=agora.date(), key="data_fato", format="DD/MM/YYYY")
-    with c2:
-        hora_fato = st.time_input("Hora do fato", value=agora.time(), key="hora_fato")
-
-    data_str = f"{data_fato.strftime('%d/%m/%Y')} {hora_fato.strftime('%H:%M')}"
-
-    turmas_disponiveis = sorted(df_alunos["turma"].dropna().astype(str).unique().tolist()) if "turma" in df_alunos.columns else []
-    turmas_sel = st.multiselect("Turma(s)", turmas_disponiveis, default=turmas_disponiveis[:1], key="turmas_sel")
-
-    alunos_turma = df_alunos[df_alunos["turma"].astype(str).isin(turmas_sel)].copy() if turmas_sel else pd.DataFrame()
-    if "situacao" in alunos_turma.columns:
-        alunos_turma = alunos_turma[alunos_turma["situacao"].astype(str).str.strip().str.lower() == "ativo"]
-
-    if alunos_turma.empty:
-        st.info("Selecione ao menos uma turma com alunos ativos.")
-        st.stop()
-
-    alunos_turma = alunos_turma.sort_values(["nome", "turma"], kind="stable")
-    alunos_turma["aluno_nome_exibicao"] = alunos_turma["nome"].astype(str).str.strip()
-    alunos_turma["aluno_opcao_id"] = alunos_turma.apply(
-        lambda r: "|".join([
-            "".join(ch for ch in str(r.get("ra", "")) if ch.isdigit()),
-            normalizar_texto(r.get("nome", "")),
-            normalizar_texto(r.get("turma", "")),
-            str(r.name),
-        ]),
-        axis=1
-    )
-    alunos_turma = alunos_turma.drop_duplicates(subset=["aluno_opcao_id"])
-    alunos_opcoes = alunos_turma["aluno_opcao_id"].tolist()
-    mapa_alunos_opcoes = {
-        row["aluno_opcao_id"]: row
-        for _, row in alunos_turma.iterrows()
-    }
-    alunos_sel_ids = st.multiselect(
-        "Estudantes envolvidos",
-        alunos_opcoes,
-        format_func=lambda opcao_id: str(mapa_alunos_opcoes.get(opcao_id, {}).get("aluno_nome_exibicao", opcao_id)),
-        key="alunos_multiplos_ids"
-    )
-    alunos_sel_nomes = [
-        str(mapa_alunos_opcoes.get(opcao_id, {}).get("nome", "")).strip()
-        for opcao_id in alunos_sel_ids
-        if str(mapa_alunos_opcoes.get(opcao_id, {}).get("nome", "")).strip()
-    ]
-
-    prof = st.selectbox("Professor", sorted(df_professores["nome"].dropna().astype(str).tolist(), key=normalizar_texto), key="professor_sel")
-
-    resumo_ocorrencia = [
-        ("Turmas selecionadas", len(turmas_sel), "#2563eb", ", ".join(turmas_sel[:3]) if turmas_sel else "Nenhuma turma"),
-        ("Estudantes envolvidos", len(alunos_sel_ids), "#7c3aed", ", ".join(alunos_sel_nomes[:2]) if alunos_sel_nomes else "Nenhum estudante"),
-        ("Professor", 1 if prof else 0, "#dc2626", prof or "Não selecionado")
-    ]
-    cols_resumo = st.columns(3)
-    for coluna, (titulo, valor, cor, detalhe) in zip(cols_resumo, resumo_ocorrencia):
-        with coluna:
-            st.markdown(
-                f"""
-                <div style="
-                    background:white;
-                    border:1.5px solid {cor}26;
-                    border-top:4px solid {cor};
-                    border-radius:18px;
-                    padding:1rem 1rem 0.9rem 1rem;
-                    box-shadow:0 8px 20px rgba(15,23,42,0.06);
-                    margin:0.25rem 0 0.75rem 0;
-                    min-height:112px;
-                ">
-                    <div style="font-size:0.78rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:{cor};margin-bottom:0.45rem;">{titulo}</div>
-                    <div style="font-family:'Nunito',sans-serif;font-size:1.7rem;font-weight:800;color:#1e293b;line-height:1;">{valor}</div>
-                    <div style="font-size:0.88rem;color:#64748b;margin-top:0.55rem;line-height:1.35;">{html.escape(str(detalhe))}</div>
-                </div>
-                """,
-                unsafe_allow_html=True
-            )
-
-    st.markdown("---")
-    st.subheader("Infração (Protocolo 179)")
-    busca = st.text_input("Buscar infração", placeholder="Ex: celular, bullying, atraso...", key="busca_infracao")
-
-    if busca:
-        grupos_filtrados = buscar_infracao_fuzzy(busca, PROTOCOLO_179)
-        if grupos_filtrados:
-            grupo = st.selectbox("Grupo", list(grupos_filtrados.keys()), key="grupo_infracao")
-            infracoes = grupos_filtrados[grupo]
-        else:
-            st.warning("Nenhuma infração encontrada. Mostrando todas.")
-            grupo = st.selectbox("Grupo", list(PROTOCOLO_179.keys()), key="grupo_infracao")
-            infracoes = PROTOCOLO_179[grupo]
-    else:
-        grupo = st.selectbox("Grupo", list(PROTOCOLO_179.keys()), key="grupo_infracao")
-        infracoes = PROTOCOLO_179[grupo]
-
-    infracao_principal = st.selectbox("Infração principal", list(infracoes.keys()), key="infracao_principal")
-    mapa_infracoes_todas = {}
-    opcoes_infracoes_adicionais = []
-    for grupo_nome, infracoes_grupo in PROTOCOLO_179.items():
-        for nome_infracao, dados_infracao in infracoes_grupo.items():
-            if nome_infracao == infracao_principal:
-                continue
-            chave = f"{grupo_nome}||{nome_infracao}"
-            mapa_infracoes_todas[chave] = {
-                "nome": nome_infracao,
-                "grupo": grupo_nome,
-                "dados": dados_infracao,
-            }
-            opcoes_infracoes_adicionais.append(chave)
-    opcoes_infracoes_adicionais = sorted(
-        opcoes_infracoes_adicionais,
-        key=lambda chave: normalizar_texto(mapa_infracoes_todas[chave]["nome"])
-    )
-    outras_infracoes_chaves = st.multiselect(
-        "Infrações adicionais",
-        opcoes_infracoes_adicionais,
-        format_func=lambda chave: f"{mapa_infracoes_todas[chave]['nome']} ({mapa_infracoes_todas[chave]['grupo']})",
-        key="infracoes_adicionais_todas"
-    )
-    infracoes_selecionadas = [infracao_principal] + [
-        mapa_infracoes_todas[chave]["nome"]
-        for chave in outras_infracoes_chaves
-        if mapa_infracoes_todas[chave]["nome"] != infracao_principal
-    ]
-
-    dados_infracoes_sel = [infracoes[infracao_principal]] + [
-        mapa_infracoes_todas[chave]["dados"]
-        for chave in outras_infracoes_chaves
-        if mapa_infracoes_todas[chave]["nome"] != infracao_principal
-    ]
-    gravidade_sugerida = max(
-        [normalizar_gravidade_protocolo(d.get("gravidade", "Leve")) for d in dados_infracoes_sel],
-        key=lambda g: ORDEM_GRAVIDADE_PROTOCOLO.get(g, 1)
-    )
-
-    linhas_encam = []
-    for d in dados_infracoes_sel:
-        for linha in str(d.get("encaminhamento", "")).splitlines():
-            ln = linha.strip()
-            if ln and ln not in linhas_encam:
-                linhas_encam.append(ln)
-    encaminhamento_sugerido = "\n".join(linhas_encam)
-
-    gravidade = gravidade_sugerida
-    st.text_input("Gravidade", value=gravidade, key="gravidade_sel_auto", disabled=True)
-    st.caption("A gravidade é definida automaticamente conforme o Protocolo 179.")
-
-    relato_ia_pendente = st.session_state.pop("ocorrencia_relato_ia_aplicar", "")
-    if relato_ia_pendente:
-        st.session_state["relato"] = relato_ia_pendente
-
-    encam = st.text_area("Encaminhamentos", value=encaminhamento_sugerido, height=120, key="encaminhamento")
-    relato = st.text_area("Relato dos fatos", height=140, key="relato")
-    categoria_consolidada = consolidar_categoria_ocorrencia(infracoes_selecionadas)
-
-    with st.expander("🤖 IA Conviva Pedagógica - reescrever relato da ocorrência", expanded=False):
-        st.caption("A IA reescreve o relato em voz institucional, preservando fatos, estudantes, local, impacto e encaminhamento informado.")
-        contexto_ocorrencia = {
-            "turmas": turmas_sel,
-            "estudantes": alunos_sel_nomes,
-            "professor": prof,
-            "categoria": categoria_consolidada,
-            "gravidade": gravidade,
-            "encaminhamento": encam,
-            "data": data_str,
-        }
-        col_ia_oc1, col_ia_oc2 = st.columns([1, 1])
-        with col_ia_oc1:
-            gerar_ia_ocorrencia = st.button(
-                "✨ Reescrever relato com IA",
-                type="primary",
-                use_container_width=True,
-                key="btn_ia_ocorrencia_reescrever"
-            )
-        with col_ia_oc2:
-            if st.button("🧹 Limpar reescrita", use_container_width=True, key="btn_ia_ocorrencia_limpar"):
-                st.session_state.pop("ia_ocorrencia_resultado", None)
-                st.rerun()
-
-        if gerar_ia_ocorrencia:
-            if not str(relato or "").strip():
-                st.warning("Digite o relato dos fatos antes de usar a IA.")
-            else:
-                with st.spinner("A IA Conviva está reescrevendo o relato para registro oficial..."):
-                    resultado_ocorrencia = chamar_ia_conviva_online(
-                        texto=relato,
-                        tarefa="Transformar em registro de ocorrência (Placon)",
-                        contexto=json.dumps(contexto_ocorrencia, ensure_ascii=False)
-                    )
-                st.session_state["ia_ocorrencia_resultado"] = resultado_ocorrencia
-
-        if st.session_state.get("ia_ocorrencia_resultado"):
-            st.text_area(
-                "Reescrita pronta para ocorrência",
-                key="ia_ocorrencia_resultado",
-                height=220
-            )
-            if st.button(
-                "✅ Usar reescrita no campo Relato dos fatos",
-                use_container_width=True,
-                key="btn_ia_ocorrencia_aplicar"
-            ):
-                st.session_state["ocorrencia_relato_ia_aplicar"] = st.session_state.get("ia_ocorrencia_resultado", "")
-                st.success("Reescrita aplicada ao relato da ocorrência.")
-                st.rerun()
-
-    feedback_ocorrencia = st.session_state.get("ocorrencia_feedback")
-    if feedback_ocorrencia:
-        tipo_feedback = feedback_ocorrencia.get("tipo", "info")
-        msg_feedback = feedback_ocorrencia.get("msg", "")
-        if tipo_feedback == "success":
-            st.success(msg_feedback)
-            st.toast(msg_feedback, icon="✅")
-        elif tipo_feedback == "warning":
-            st.warning(msg_feedback)
-        elif tipo_feedback == "error":
-            st.error(msg_feedback)
-        else:
-            st.info(msg_feedback)
-        st.session_state["ocorrencia_feedback"] = None
-
-    if st.button("Salvar Ocorrencia(s)", type="primary"):
-        if not prof or not relato.strip() or not alunos_sel_ids:
-            st.error("Preencha professor, estudantes e relato.")
-        else:
-            salvas = 0
-            duplicadas = 0
-            for aluno_id in alunos_sel_ids:
-                if aluno_id not in mapa_alunos_opcoes:
-                    continue
-                row = mapa_alunos_opcoes[aluno_id]
-                aluno = str(row.get("nome", "")).strip()
-                turma = str(row.get("turma", "")).strip()
-                ra = str(row.get("ra", "")).strip()
-                if verificar_ocorrencia_duplicada(ra, categoria_consolidada, data_str, df_ocorrencias):
-                    duplicadas += 1
-                    continue
-                nova = {
-                    "data": data_str,
-                    "aluno": aluno,
-                    "ra": ra,
-                    "turma": turma,
-                    "categoria": categoria_consolidada,
-                    "gravidade": gravidade,
-                    "relato": relato,
-                    "encaminhamento": encam,
-                    "professor": prof,
-                }
-                if salvar_ocorrencia(nova):
-                    salvas += 1
-            if salvas > 0:
-                msg_sucesso = f"Ação concluída: {salvas} ocorrência(s) salva(s)."
-                if duplicadas > 0:
-                    msg_sucesso += f" {duplicadas} duplicada(s) ignorada(s)."
-                st.session_state["ocorrencia_feedback"] = {"tipo": "success", "msg": msg_sucesso}
-                carregar_ocorrencias.clear()
-                st.rerun()
-            elif duplicadas > 0:
-                st.session_state["ocorrencia_feedback"] = {"tipo": "warning", "msg": f"{duplicadas} ocorrência(s) duplicada(s) ignorada(s)."}
-                st.rerun()
-            else:
-                st.session_state["ocorrencia_feedback"] = {"tipo": "info", "msg": "Nenhuma ocorrência foi salva."}
-                st.rerun()
-
-# ======================================================
-# P?GINA ?? HIST?RICO DE OCORR?NCIAS (COMPLETA)
-# ======================================================
-
-
-elif "CONSELHO" in normalizar_texto(menu):
-    render_pagina_conselho()
-
-elif "HISTORICO DE OCORRENCIA" in normalizar_texto(menu):
-    page_header("📋 Histórico de Ocorrências", "Consulte, edite e exclua registros de ocorrências", "#d97706")
-
-    mensagem_exclusao = st.session_state.get("mensagem_exclusao")
-    if mensagem_exclusao:
-        st.success(mensagem_exclusao)
-        st.session_state.mensagem_exclusao = None
-
-    if df_ocorrencias.empty:
-        st.info("📭 Nenhuma ocorrência registrada.")
-        st.stop()
-    col1, col2, col3 = st.columns(3)
-    with col1:
-        turmas_disp = ["Todas"] + sorted(df_ocorrencias["turma"].dropna().unique().tolist())
-        filtro_turma = st.selectbox("Turma", turmas_disp)
-    with col2:
-        gravidades_disp = ["Todas"] + sorted(df_ocorrencias["gravidade"].dropna().unique().tolist())
-        filtro_gravidade = st.selectbox("Gravidade", gravidades_disp)
-    with col3:
-        categorias_unicas = sorted(df_ocorrencias["categoria"].dropna().unique().tolist())
-        filtro_categoria = st.selectbox("Categoria", ["Todas"] + categorias_unicas)
-
-    col4, col5 = st.columns(2)
-    with col4:
-        if "professor" in df_ocorrencias.columns:
-            professores_disp = ["Todos"] + sorted([
-                p for p in df_ocorrencias["professor"].dropna().astype(str).str.strip().unique().tolist() if p
-            ])
-            filtro_professor = st.selectbox("Professor", professores_disp)
-        else:
-            filtro_professor = "Todos"
-            st.selectbox("Professor", ["Todos"], disabled=True)
-    with col5:
-        data_parse = pd.to_datetime(df_ocorrencias["data"], format="%d/%m/%Y %H:%M", errors="coerce")
-        if data_parse.notna().any():
-            dt_min = data_parse.min().date()
-            dt_max = data_parse.max().date()
-        else:
-            hoje = datetime.now().date()
-            dt_min = hoje
-            dt_max = hoje
-        periodo = st.date_input("Per?odo", value=(dt_min, dt_max), min_value=dt_min, max_value=dt_max, key="hist_periodo", format="DD/MM/YYYY")
-
-    df_view = df_ocorrencias.copy()
-    if filtro_turma != "Todas":
-        df_view = df_view[df_view["turma"] == filtro_turma]
-    if filtro_gravidade != "Todas":
-        df_view = df_view[df_view["gravidade"] == filtro_gravidade]
-    if filtro_categoria != "Todas":
-        df_view = df_view[df_view["categoria"] == filtro_categoria]
-    if filtro_professor != "Todos" and "professor" in df_view.columns:
-        df_view = df_view[df_view["professor"].astype(str).str.strip() == filtro_professor]
-
-    df_view["data_dt_filtro"] = pd.to_datetime(df_view["data"], format="%d/%m/%Y %H:%M", errors="coerce")
-    if isinstance(periodo, tuple) and len(periodo) == 2:
-        ini, fim = periodo
-    else:
-        ini = periodo
-        fim = periodo
-    df_view = df_view[
-        (df_view["data_dt_filtro"].dt.date >= ini) &
-        (df_view["data_dt_filtro"].dt.date <= fim)
-    ]
-    df_view = df_view.drop(columns=["data_dt_filtro"], errors="ignore")
-
-    st.markdown("""
-    <div class="form-panel">
-        <p class="form-panel-title">Filtros e consulta</p>
-        <p class="form-panel-subtitle">Use os filtros acima para localizar registros com mais rapidez e manter a revisão organizada.</p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown(f"""
-    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap;">
-        <div style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:white;border-radius:10px;padding:0.4rem 1rem;font-weight:700;font-size:0.9rem;">
-            📊 {len(df_view)} ocorrências encontradas
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-    st.dataframe(df_view, use_container_width=True, hide_index=True)
-
-    st.markdown("---")
-    st.markdown("""
-    <div class="sed-section-title">
-        <div class="sed-section-icon">📝</div>
-        <div>
-            <div class="sed-section-kicker">Histórico de Ocorrências</div>
-            <div class="sed-section-heading">Ações organizadas em cards</div>
-            <div class="sed-section-subtitle">Exclusão e edição agora aparecem em painéis separados, reduzindo a sensação de página cheia.</div>
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-    col_excluir, col_editar = st.columns(2, gap="large")
-
-    # Opcoes curtas para evitar sobreposicao visual no selectbox.
-    def _rotulo_ocorrencia_linha(row):
-        aluno = str(row.get("aluno", "")).strip()
-        categoria = str(row.get("categoria", "")).strip()
-        data = str(row.get("data", "")).strip()
-        aluno_curto = (aluno[:34] + "...") if len(aluno) > 37 else aluno
-        categoria_curta = (categoria[:28] + "...") if len(categoria) > 31 else categoria
-        return f"{row.get('id')} - {aluno_curto} - {data} - {categoria_curta}"
-
-    df_acoes = df_view.copy()
-    if not df_acoes.empty and "id" in df_acoes.columns:
-        df_acoes["id"] = pd.to_numeric(df_acoes["id"], errors="coerce").astype("Int64")
-        df_acoes = df_acoes.dropna(subset=["id"]).copy()
-        df_acoes["id"] = df_acoes["id"].astype(int)
-
-    mapa_ocorrencias = {
-        int(row["id"]): _rotulo_ocorrencia_linha(row)
-        for _, row in df_acoes.iterrows()
-        if pd.notna(row.get("id"))
-    }
-    ids_ocorrencias = list(mapa_ocorrencias.keys())
-
-    with col_excluir:
-        st.markdown("""
-        <div class="sed-tool-card">
-            <div class="sed-tool-card-title">🗑️ Excluir ocorrência</div>
-            <div class="sed-tool-card-subtitle">Selecione a ocorrência, informe a senha e confirme a exclusão de forma mais clara.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        if ids_ocorrencias:
-            id_excluir = st.selectbox(
-                "Selecione a ocorrência",
-                ids_ocorrencias,
-                key="select_excluir_id",
-                format_func=lambda x: mapa_ocorrencias.get(int(x), str(x)),
-            )
-            if st.button("🗑️ Excluir Ocorrência", type="secondary", use_container_width=True):
-                if ACCESS_CONTEXT.role not in {"manager", "local"}:
-                    st.error("A exclusao exige uma conta de gestao autorizada.")
-                else:
-                    sucesso = excluir_ocorrencia(int(id_excluir))
-                    if sucesso:
-                        st.session_state.mensagem_exclusao = f"✅ Ocorrência {int(id_excluir)} excluída com sucesso!"
-                        show_toast(f"Ocorrência {int(id_excluir)} excluída.", "success")
-                        carregar_ocorrencias.clear()
-                        st.rerun()
-        else:
-            st.info("Nenhuma ocorrência disponível para exclusão com os filtros atuais.")
-
-    with col_editar:
-        st.markdown("""
-        <div class="sed-tool-card">
-            <div class="sed-tool-card-title">✏️ Editar ocorrência</div>
-            <div class="sed-tool-card-subtitle">Carregue uma ocorrência para edição em um painel separado e mais limpo.</div>
-        </div>
-        """, unsafe_allow_html=True)
-        if ids_ocorrencias:
-            id_editar = st.selectbox(
-                "Selecione a ocorrência",
-                ids_ocorrencias,
-                key="select_editar_id",
-                format_func=lambda x: mapa_ocorrencias.get(int(x), str(x)),
-            )
-            if st.button("✏️ Carregar para Edição", use_container_width=True):
-                st.session_state.editando_id = int(id_editar)
-                st.session_state.dados_edicao = df_acoes[df_acoes["id"] == int(id_editar)].iloc[0].to_dict()
-                st.rerun()
-        else:
-            st.info("Nenhuma ocorrência disponível para edição com os filtros atuais.")
-
-    if st.session_state.get("editando_id") and st.session_state.get("dados_edicao"):
-        dados = st.session_state.dados_edicao
-        st.markdown("""
-        <div class="sed-form-card-header">
-            <p class="sed-form-card-title">✏️ Painel de edição da ocorrência</p>
-            <p class="sed-form-card-subtitle">Ocorrência carregada para edição. Altere os campos abaixo e salve as mudanças.</p>
-        </div>
-        """, unsafe_allow_html=True)
-        st.caption(f"ID em edição: {st.session_state.editando_id}")
-
-        novo_relato = st.text_area("Relato", value=str(dados.get("relato", "")), height=120)
-        novo_encam = st.text_area("Encaminhamentos", value=str(dados.get("encaminhamento", "")), height=120)
-        nova_gravidade = st.selectbox(
-            "Gravidade",
-            ["Leve", "Média", "Grave", "Gravíssima"],
-            index=["Leve", "Média", "Grave", "Gravíssima"].index(dados.get("gravidade", "Leve"))
-        )
-
-        col1, col2 = st.columns(2)
-        with col1:
-            if st.button("💾 Salvar Alterações", type="primary", use_container_width=True):
-                sucesso = editar_ocorrencia(st.session_state.editando_id, {
-                    "relato": novo_relato,
-                    "encaminhamento": novo_encam,
-                    "gravidade": nova_gravidade
-                })
-                if sucesso:
-                    st.success("✅ Ocorrência atualizada com sucesso!")
-                    show_toast("Ocorrência atualizada com sucesso.", "success")
-                    carregar_ocorrencias.clear()
-                    st.session_state.editando_id = None
-                    st.session_state.dados_edicao = None
-                    st.rerun()
-        with col2:
-            if st.button("❌ Cancelar Edição", use_container_width=True):
-                st.session_state.editando_id = None
-                st.session_state.dados_edicao = None
-                st.rerun()
-
-# ======================================================
-# PÁGINA 🧾 RELATÓRIO DOS ESTUDANTES
-# ======================================================
-elif "RELATORIO DOS ESTUDANTES" in normalizar_texto(menu):
-    page_header("🧾 Relatório dos Estudantes",
-                "Acompanhamentos por turma com professor tutor, eletiva e impressão em PDF",
-                "#0f766e")
- 
-    feedback_relatorio = st.session_state.get("relatorio_feedback")
-    if feedback_relatorio:
-        tipo_feedback    = feedback_relatorio.get("tipo", "success")
-        mensagem_feedback = feedback_relatorio.get("msg", "")
-        if tipo_feedback == "success":
-            st.success(mensagem_feedback)
-        elif tipo_feedback == "warning":
-            st.warning(mensagem_feedback)
-        else:
-            st.info(mensagem_feedback)
-        st.session_state.relatorio_feedback = None
- 
-    if df_alunos.empty:
-        st.info("📭 Cadastre ou importe estudantes antes de criar relatórios por turma.")
-        st.stop()
- 
-    df_relatorios = carregar_relatorios_estudantes()
-    relatorio_suporta_escrita_corrida = (
-        not SUPABASE_VALID
-        or "escrita_corrida_historico" in df_relatorios.columns
-    )
-    if not df_relatorios.empty and "pontos_atencao_automaticos" in df_relatorios.columns:
-        def _normalizar_pontos_auto(valor):
-            if isinstance(valor, list):
-                return valor
-            if valor in (None, "", float("nan")):
-                return []
-            if isinstance(valor, str):
-                texto = valor.strip()
-                if not texto:
-                    return []
-                try:
-                    carregado = json.loads(texto)
-                    return carregado if isinstance(carregado, list) else []
-                except Exception:
-                    return [texto]
-            return []
-        df_relatorios["pontos_atencao_automaticos"] = \
-            df_relatorios["pontos_atencao_automaticos"].apply(_normalizar_pontos_auto)
- 
-    turmas_disponiveis = sorted([
-        turma for turma in df_alunos["turma"].dropna().astype(str).str.strip().unique().tolist() if turma
-    ])
-    turma_sel = st.selectbox("🏫 Turma", turmas_disponiveis, key="relatorio_turma")
- 
-    alunos_turma = (
-        df_alunos[df_alunos["turma"].astype(str).str.strip() == turma_sel]
-        .copy()
-        .sort_values("nome")
-    )
-    alunos_turma["aluno_label"] = alunos_turma.apply(
-        lambda row: f"{str(row.get('nome', '')).strip()} • RA {str(row.get('ra', '')).strip()}",
-        axis=1
-    )
- 
-    relatorios_turma = df_relatorios.copy()
-    if not relatorios_turma.empty and "turma" in relatorios_turma.columns:
-        relatorios_turma = relatorios_turma[
-            relatorios_turma["turma"].astype(str).str.strip() == turma_sel
-        ].copy()
- 
-    def _valor_booleano_seguro(valor) -> bool:
-        if isinstance(valor, bool):
-            return valor
-        return normalizar_texto(valor) in {"TRUE", "SIM", "YES", "1"}
- 
-    total_alertas = 0
-    if not relatorios_turma.empty:
-        if "indicacao_grave_professor" in relatorios_turma.columns:
-            total_alertas = int(
-                relatorios_turma["indicacao_grave_professor"].apply(_valor_booleano_seguro).sum()
-            )
-        if "pontos_atencao_automaticos" in relatorios_turma.columns:
-            total_alertas += int(
-                relatorios_turma["pontos_atencao_automaticos"]
-                .apply(lambda itens: len(itens) > 0).sum()
-            )
- 
-    col_metric_1, col_metric_2, col_metric_3 = st.columns(3)
-    col_metric_1.metric("👥 Estudantes da turma", len(alunos_turma))
-    col_metric_2.metric("🧾 Relatórios cadastrados", len(relatorios_turma))
-    col_metric_3.metric("🚨 Sinalizações de atenção", total_alertas)
-    _render_estudantes_fora_da_lista_oficial(turma_sel, df_alunos)
- 
-    professores_lista = []
-    coordenadores_lista = []
-    if not df_professores.empty and "nome" in df_professores.columns:
-        professores_lista = sorted([
-            nome for nome in df_professores["nome"].dropna().astype(str).str.strip().unique().tolist()
-            if nome
-        ])
-        if "cargo" in df_professores.columns:
-            coordenadores_lista = sorted([
-                str(row.get("nome", "")).strip()
-                for _, row in df_professores.iterrows()
-                if "COORDEN" in normalizar_texto(row.get("cargo", ""))
-                and str(row.get("nome", "")).strip()
-            ])
- 
-    df_config_turmas = carregar_config_turmas()
-    coordenador_auto_turma = ""
-    if not df_config_turmas.empty and "turma" in df_config_turmas.columns:
-        config_atual = df_config_turmas[
-            df_config_turmas["turma"].astype(str).str.strip() == turma_sel
-        ]
-        if not config_atual.empty:
-            coordenador_auto_turma = str(config_atual.iloc[0].get("coordenador_sala", "")).strip()
- 
-    modo_relatorio = "Novo relatório"
-    if not relatorios_turma.empty:
-        modo_relatorio = st.radio(
-            "Modo",
-            ["Novo relatório", "Editar relatório existente"],
-            horizontal=True,
-            key="relatorio_modo"
-        )
- 
-    registro_relatorio = {}
-    if modo_relatorio == "Editar relatório existente" and not relatorios_turma.empty:
-        opcoes_relatorios = []
-        mapa_relatorios = {}
-        for _, row in relatorios_turma.sort_values(
-            ["data_fim", "aluno"], ascending=[False, True]
-        ).iterrows():
-            data_ini_txt = str(row.get("data_inicio", "")).strip()
-            data_fim_txt = str(row.get("data_fim", "")).strip()
-            aluno_txt    = str(row.get("aluno", "")).strip()
-            autor_txt    = str(row.get("ultima_edicao_por", row.get("professor_autor", ""))).strip()
-            label = f"#{row.get('id')} • {aluno_txt} • {data_ini_txt} a {data_fim_txt}"
-            if autor_txt:
-                label += f" • {autor_txt}"
-            opcoes_relatorios.append(label)
-            mapa_relatorios[label] = row.to_dict()
-        escolha_relatorio = st.selectbox(
-            "Selecione o relatório", opcoes_relatorios, key="relatorio_existente_sel"
-        )
-        registro_relatorio = mapa_relatorios.get(escolha_relatorio, {})
- 
-    aluno_padrao = ""
-    if registro_relatorio:
-        aluno_padrao = f"{str(registro_relatorio.get('aluno', '')).strip()} • RA {str(registro_relatorio.get('ra', '')).strip()}"
-    elif not alunos_turma.empty:
-        aluno_padrao = alunos_turma.iloc[0]["aluno_label"]
- 
-    opcoes_alunos   = alunos_turma["aluno_label"].tolist()
-    indice_aluno    = opcoes_alunos.index(aluno_padrao) if aluno_padrao in opcoes_alunos else 0
-    aluno_label_sel = st.selectbox(
-        "🎓 Estudante", opcoes_alunos, index=indice_aluno, key="relatorio_aluno_sel"
-    )
-    aluno_info  = alunos_turma[alunos_turma["aluno_label"] == aluno_label_sel].iloc[0]
-    aluno_nome  = str(aluno_info.get("nome", "")).strip()
-    aluno_ra    = str(aluno_info.get("ra", "")).strip()
-    st.caption(f"Estudante selecionado: {aluno_nome} • RA {aluno_ra or 'não informado'} • Turma {turma_sel}")
- 
-    professor_tutor_auto = obter_professor_tutor_do_aluno(
-        aluno_nome, turma_sel, aluno_ra, TUTORIA_BUSCA_COMPLETA
-    )
-    eletiva_auto = obter_eletiva_do_aluno(
-        aluno_nome, turma_sel, aluno_ra, ELETIVAS_BUSCA_COMPLETA
-    )
-
-    dados_integrados_relatorio = _dados_integrados_estudante(aluno_nome, aluno_ra, turma_sel)
-    frequencia_integrada = dados_integrados_relatorio.get("frequencia_mapao")
- 
-    col_info1, col_info2 = st.columns(2)
-    with col_info1:
-        if professor_tutor_auto:
-            st.markdown(f"""
-            <div style="background:linear-gradient(135deg,#ecfeff,#ccfbf1);border:1.5px solid #5eead4;
-                        border-left:5px solid #0f766e;border-radius:14px;padding:.75rem 1rem;margin:.35rem 0;">
-                <div style="font-size:.72rem;font-weight:800;color:#0f766e;letter-spacing:.08em;
-                            text-transform:uppercase;margin-bottom:.2rem;">Professor(a) Tutor(a)</div>
-                <div style="font-size:.97rem;font-weight:700;color:#134e4a;">🫂 {professor_tutor_auto}</div>
-            </div>
-            """, unsafe_allow_html=True)
-        else:
-            st.markdown("""
-            <div style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:14px;
-                        padding:.75rem 1rem;margin:.35rem 0;">
-                <div style="font-size:.72rem;font-weight:800;color:#64748b;letter-spacing:.08em;
-                            text-transform:uppercase;margin-bottom:.2rem;">Professor(a) Tutor(a)</div>
-                <div style="font-size:.88rem;color:#94a3b8;">Não localizado na base de tutoria</div>
-            </div>
-            """, unsafe_allow_html=True)
- 
-    with col_info2:
-        if eletiva_auto:
-            st.markdown(f"""
-            <div style="background:linear-gradient(135deg,#faf5ff,#ede9fe);border:1.5px solid #c4b5fd;
-                        border-left:5px solid #7c3aed;border-radius:14px;padding:.75rem 1rem;margin:.35rem 0;">
-                <div style="font-size:.72rem;font-weight:800;color:#7c3aed;letter-spacing:.08em;
-                            text-transform:uppercase;margin-bottom:.2rem;">Eletiva — Professor(a)</div>
-                <div style="font-size:.97rem;font-weight:700;color:#4c1d95;">🎨 {eletiva_auto}</div>
-            </div>
-            """, unsafe_allow_html=True)
-        else:
-            st.markdown("""
-            <div style="background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:14px;
-                        padding:.75rem 1rem;margin:.35rem 0;">
-                <div style="font-size:.72rem;font-weight:800;color:#64748b;letter-spacing:.08em;
-                            text-transform:uppercase;margin-bottom:.2rem;">Eletiva — Professor(a)</div>
-                <div style="font-size:.88rem;color:#94a3b8;">Não localizado na base de eletivas</div>
-            </div>
-            """, unsafe_allow_html=True)
- 
-    _render_painel_integrado_estudante(aluno_nome, aluno_ra, turma_sel, dados_integrados_relatorio)
-
-    ranking_turma = _ranking_pontuacao_turma(alunos_turma)
-    if not ranking_turma.empty:
-        st.markdown("### 🏆 Ranking pedagógico da turma")
-        ranking_exibir = _formatar_ranking_pontuacao_para_exibir(ranking_turma.copy())
-        registro_aluno = ranking_turma[
-            ranking_turma["RA"].astype(str).apply(_normalizar_ra_estudante) == _normalizar_ra_estudante(aluno_ra)
-        ]
-        if registro_aluno.empty:
-            registro_aluno = ranking_turma[
-                ranking_turma["Estudante"].astype(str).apply(_normalizar_chave_estudante) == _normalizar_chave_estudante(aluno_nome)
-            ]
-        if not registro_aluno.empty:
-            linha_sel = registro_aluno.iloc[0]
-            rc1, rc2, rc3, rc4 = st.columns(4)
-            rc1.metric("Posição na turma", int(linha_sel.get("Posição", 0) or 0))
-            rc2.metric("Pontuação", f"{_formatar_numero_pedagogico(linha_sel.get('Pontuação')) or '0'}/100")
-            rc3.metric("Direitos", linha_sel.get("Status", _status_direitos_pontuacao(linha_sel.get("Pontuação", 0))))
-            pp_linha = _formatar_numero_pedagogico(linha_sel.get("Prova Paulista (%)"))
-            rc4.metric("Prova Paulista", f"{pp_linha}%" if pp_linha else "-")
-        st.dataframe(ranking_exibir.head(10), use_container_width=True, hide_index=True, height=360)
-
-    def _parse_data_relatorio(valor, padrao):
-        try:
-            data_convertida = pd.to_datetime(valor, errors="coerce")
-            if pd.isna(data_convertida):
-                return padrao
-            return data_convertida.date()
-        except Exception:
-            return padrao
- 
-    def _normalizar_estado_date_input(chave: str, padrao):
-        if chave not in st.session_state:
-            return
-        try:
-            valor_normalizado = _parse_data_relatorio(st.session_state.get(chave), padrao)
-            st.session_state[chave] = valor_normalizado
-        except Exception:
-            st.session_state[chave] = padrao
- 
-    hoje              = datetime.now().date()
-    data_inicio_padrao = _parse_data_relatorio(
-        registro_relatorio.get("data_inicio"), hoje - timedelta(days=30)
-    )
-    data_fim_padrao = _parse_data_relatorio(registro_relatorio.get("data_fim"), hoje)
-    if data_fim_padrao < data_inicio_padrao:
-        data_fim_padrao = data_inicio_padrao
- 
-    _normalizar_estado_date_input("relatorio_data_inicio", data_inicio_padrao)
-    _normalizar_estado_date_input("relatorio_data_fim",    data_fim_padrao)
- 
-    professor_autor_padrao = str(registro_relatorio.get("professor_autor", "")).strip()
-    coordenador_padrao     = coordenador_auto_turma or str(registro_relatorio.get("coordenador_sala", "")).strip()
- 
-    opcoes_professores = professores_lista + (["Digitar manualmente"] if professores_lista else [])
-    idx_autor = (
-        opcoes_professores.index(professor_autor_padrao)
-        if professor_autor_padrao in opcoes_professores
-        else (len(opcoes_professores) - 1 if opcoes_professores else 0)
-    )
- 
-    col_form_1, col_form_2 = st.columns(2)
-    with col_form_1:
-        editor_sel = st.selectbox(
-            "👨‍🏫 Professor que está editando",
-            opcoes_professores if opcoes_professores else ["Digitar manualmente"],
-            index=idx_autor,
-            key="relatorio_editor_sel"
-        )
-        if editor_sel == "Digitar manualmente" or not professores_lista:
-            editor_manual = st.text_input(
-                "Nome do professor editor", value=professor_autor_padrao,
-                key="relatorio_editor_manual"
-            )
-        else:
-            editor_manual = ""
-        data_inicio = st.date_input("📅 Data inicial", value=data_inicio_padrao,
-                                     key="relatorio_data_inicio", format="DD/MM/YYYY")
-        frequencia_padrao = registro_relatorio.get("frequencia_percentual", None)
-        if frequencia_padrao in (None, "", "None") and frequencia_integrada is not None:
-            frequencia_padrao = frequencia_integrada
-        if frequencia_padrao in (None, "", "None"):
-            frequencia_padrao = 100
-        frequencia = st.number_input(
-            "📊 Frequência (%)", min_value=0.0, max_value=100.0,
-            value=float(frequencia_padrao or 100),
-            step=1.0, key="relatorio_frequencia"
-        )
-    with col_form_2:
-        st.text_input("🧭 Coordenador(a) da sala", value=coordenador_padrao,
-                      disabled=True, key="relatorio_coord_auto")
-        if not coordenador_padrao:
-            st.caption("Cadastre o coordenador desta turma em '📋 Gerenciar Turmas'.")
-        else:
-            st.caption("Preenchido automaticamente pela turma selecionada.")
-        componente_curricular = st.text_input(
-            "📘 Componente curricular / área",
-            value=str(registro_relatorio.get("componente_curricular", "")).strip(),
-            placeholder="Ex: Língua Portuguesa, Matemática, acompanhamento geral",
-            key="relatorio_componente"
-        )
-        data_fim = st.date_input("📅 Data final", value=data_fim_padrao,
-                                  min_value=data_inicio, key="relatorio_data_fim", format="DD/MM/YYYY")
-        situacao_geral = st.selectbox(
-            "🧩 Situação geral",
-            ["Em acompanhamento", "Evoluindo bem", "Atenção", "Atenção imediata", "Necessita intervenção"],
-            index=["Em acompanhamento", "Evoluindo bem", "Atenção", "Atenção imediata",
-                   "Necessita intervenção"].index(
-                str(registro_relatorio.get("situacao_geral", "Em acompanhamento")).strip()
-                if str(registro_relatorio.get("situacao_geral", "Em acompanhamento")).strip()
-                in ["Em acompanhamento", "Evoluindo bem", "Atenção", "Atenção imediata",
-                    "Necessita intervenção"]
-                else "Em acompanhamento"
-            ),
-            key="relatorio_situacao"
-        )
- 
-    professor_editor = (
-        editor_manual.strip()
-        if editor_sel == "Digitar manualmente" or not professores_lista
-        else editor_sel
-    )
-    coordenador_sala = coordenador_padrao.strip()
- 
-    pontos_automaticos = gerar_pontos_atencao_automaticos(
-        df_ocorrencias, turma_sel, aluno_ra, aluno_nome, data_inicio, data_fim
-    )
-    if dados_integrados_relatorio.get("frequencia_mapao") is not None and float(dados_integrados_relatorio.get("frequencia_mapao")) < 85:
-        pontos_automaticos.append(f"Frequência no Mapão abaixo de 85%: {_formatar_numero_pedagogico(dados_integrados_relatorio.get('frequencia_mapao'))}%.")
-    if dados_integrados_relatorio.get("acertos_pp") is not None and float(dados_integrados_relatorio.get("acertos_pp")) < 60:
-        pontos_automaticos.append(f"Acertos na Prova Paulista abaixo de 60%: {_formatar_numero_pedagogico(dados_integrados_relatorio.get('acertos_pp'))}%.")
-    if pontos_automaticos:
-        st.markdown("""
-        <div style="background:linear-gradient(135deg,#fff7ed,#fffbeb);border:1.5px solid #fdba74;
-                    border-left:5px solid #ea580c;border-radius:16px;padding:1rem 1.25rem;margin:1rem 0;">
-            <div style="font-weight:800;color:#9a3412;margin-bottom:.35rem;">
-                🚨 Pontos de atenção sugeridos automaticamente
-            </div>
-            <div style="color:#9a3412;font-size:.86rem;">
-                Ocorrências graves ou gravíssimas encontradas no período.
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        for item in pontos_automaticos:
-            st.markdown(f"- {item}")
-    else:
-        st.info("Nenhuma ocorrência grave/gravíssima localizada no período.")
- 
-    indicacao_grave = st.checkbox(
-        "⚠️ Sinalizar um ponto grave adicional neste relatório",
-        value=bool(registro_relatorio.get("indicacao_grave_professor", False)),
-        key="relatorio_indicacao_grave"
-    )
-
-    sugestao_pendente = st.session_state.pop("ia_conviva_aplicar_pendente", None)
-    if sugestao_pendente:
-        campo_pendente = sugestao_pendente.get("campo")
-        texto_pendente = sugestao_pendente.get("texto", "")
-        if campo_pendente:
-            st.session_state[campo_pendente] = texto_pendente
-
-    descricao_ponto_grave = st.text_area(
-        "Descrição do ponto grave",
-        value=str(registro_relatorio.get("descricao_ponto_grave", "")).strip(),
-        height=90,
-        placeholder="Explique o fato grave, o impacto e a urgência do acompanhamento.",
-        key="relatorio_ponto_grave"
-    )
- 
-    desenvolvimento_academico = st.text_area(
-        "📚 Desenvolvimento acadêmico",
-        value=str(registro_relatorio.get("desenvolvimento_academico", "")).strip(),
-        height=120,
-        placeholder="Descreva avanços, dificuldades e evidências de aprendizagem.",
-        key="relatorio_desenvolvimento"
-    )
-    observacoes_comportamentais = st.text_area(
-        "🧠 Observações comportamentais e socioemocionais",
-        value=str(registro_relatorio.get("observacoes_comportamentais", "")).strip(),
-        height=120,
-        placeholder="Registre postura em sala, convivência, autorregulação e participação.",
-        key="relatorio_comportamental"
-    )
-    estrategias_adotadas = st.text_area(
-        "🛠️ Estratégias e encaminhamentos",
-        value=str(registro_relatorio.get("estrategias_adotadas", "")).strip(),
-        height=120,
-        placeholder="Ações do professor, combinados, contatos com família, próximos passos.",
-        key="relatorio_estrategias"
-    )
-    pontos_atencao_manuais = st.text_area(
-        "🔎 Pontos de atenção complementares",
-        value=str(registro_relatorio.get("pontos_atencao", "")).strip(),
-        height=120,
-        placeholder="Liste pontos que merecem monitoramento contínuo.",
-        key="relatorio_pontos_manuais"
-    )
-
-    # ======================================================
-    # 🤖 IA CONVIVA PEDAGÓGICA ONLINE — DENTRO DO RELATÓRIO
-    # ======================================================
-    with st.expander("🤖 IA Conviva Pedagógica Online", expanded=False):
-        render_ia_conviva_relatorio({
-            "aluno": aluno_nome,
-            "ra": aluno_ra,
-            "turma": turma_sel,
-            "professor_editor": professor_editor,
-            "coordenador_sala": coordenador_sala,
-            "componente_curricular": componente_curricular,
-            "situacao_geral": situacao_geral,
-            "frequencia": locals().get("frequencia", st.session_state.get("relatorio_frequencia", registro_relatorio.get("frequencia_percentual", 100) or 100)),
-        })
-
-    st.markdown("---")
-    st.markdown("""
-    <div style="display:flex;align-items:center;gap:.5rem;margin:.25rem 0 .75rem 0;
-                padding-bottom:.5rem;border-bottom:2px solid #e2e8f0;position:relative;">
-        <div style="position:absolute;bottom:-2px;left:0;width:45px;height:2px;
-                    background:linear-gradient(90deg,#7c3aed,transparent);border-radius:4px;"></div>
-        <span>📝</span>
-        <h3 style="margin:0;font-family:'Nunito',sans-serif;font-size:1rem;color:#0f172a;">
-            Escrita corrida do acompanhamento
-        </h3>
-    </div>
-    """, unsafe_allow_html=True)
-
-    chave_escrita_base = gerar_chave_segura(f"{turma_sel}_{aluno_ra}_{registro_relatorio.get('id', 'novo')}")
-    chave_escrita_atual = f"relatorio_escrita_corrida_atual_{chave_escrita_base}"
-    chave_escrita_historico = f"relatorio_escrita_corrida_historico_{chave_escrita_base}"
-    if chave_escrita_atual not in st.session_state:
-        st.session_state[chave_escrita_atual] = str(registro_relatorio.get("escrita_corrida_ultima", "")).strip()
-    if chave_escrita_historico not in st.session_state:
-        st.session_state[chave_escrita_historico] = str(registro_relatorio.get("escrita_corrida_historico", "")).strip()
-
-    if st.session_state.get("relatorio_escrita_corrida_atual") and not st.session_state.get(chave_escrita_atual):
-        st.session_state[chave_escrita_atual] = st.session_state.pop("relatorio_escrita_corrida_atual")
-
-    col_ec1, col_ec2 = st.columns([1, 1])
-    with col_ec1:
-        gerar_escrita = st.button(
-            "✨ Gerar escrita corrida dos blocos",
-            use_container_width=True,
-            key="btn_gerar_escrita_corrida"
-        )
-    with col_ec2:
-        adicionar_escrita = st.button(
-            "➕ Adicionar ao histórico com data",
-            use_container_width=True,
-            key="btn_adicionar_escrita_corrida"
-        )
-
-    if gerar_escrita:
-        textos_para_escrita = {
-            "Desenvolvimento acadêmico": st.session_state.get("relatorio_desenvolvimento", ""),
-            "Observações comportamentais": st.session_state.get("relatorio_comportamental", ""),
-            "Estratégias e encaminhamentos": st.session_state.get("relatorio_estrategias", ""),
-            "Pontos de atenção": st.session_state.get("relatorio_pontos_manuais", ""),
-            "Ponto grave": st.session_state.get("relatorio_ponto_grave", ""),
-        }
-        base_escrita = montar_escrita_corrida_relatorio(
-            {
-                "aluno": aluno_nome,
-                "ra": aluno_ra,
-                "turma": turma_sel,
-                "professor_editor": professor_editor,
-                "situacao_geral": situacao_geral,
-                "frequencia": locals().get("frequencia", st.session_state.get("relatorio_frequencia", registro_relatorio.get("frequencia_percentual", 100) or 100)),
-            },
-            textos_para_escrita
-        )
-        if not base_escrita.strip():
-            st.warning("Preencha ao menos um bloco do relatório para gerar a escrita corrida.")
-        else:
-            with st.spinner("Gerando escrita corrida do relatório..."):
-                st.session_state[chave_escrita_atual] = chamar_ia_conviva_online(
-                    texto=base_escrita,
-                    tarefa="Gerar escrita corrida do relatório",
-                    contexto=(
-                        f"Estudante: {aluno_nome}\nRA: {aluno_ra}\nTurma: {turma_sel}\n"
-                        f"Professor editor: {professor_editor}\nSituação geral: {situacao_geral}\n"
-                        f"Frequência: {frequencia}%"
-                    )
-                )
-
-    if adicionar_escrita:
-        st.session_state[chave_escrita_historico] = adicionar_entrada_historico_escrita_corrida(
-            st.session_state.get(chave_escrita_historico, ""),
-            professor_editor,
-            st.session_state.get(chave_escrita_atual, "")
-        )
-        st.success("Escrita adicionada ao histórico com data e professor.")
-
-    escrita_corrida_atual = st.text_area(
-        "Escrita corrida atual",
-        height=180,
-        key=chave_escrita_atual,
-        placeholder="Gere pela IA ou escreva aqui um relato corrido do acompanhamento."
-    )
-    escrita_corrida_historico = st.text_area(
-        "Histórico de escritas corridas",
-        height=220,
-        key=chave_escrita_historico,
-        placeholder="Cada entrada será adicionada abaixo da anterior, com data e professor."
-    )
-    if not relatorio_suporta_escrita_corrida:
-        st.caption(
-            "A escrita corrida fica disponível na tela. Para salvar esse histórico no Supabase, "
-            "atualize a tabela `relatorios_estudantes` com as novas colunas do arquivo SQL."
-        )
- 
-    col_salvar, col_excluir = st.columns([2, 1])
-    with col_salvar:
-        if st.button("💾 Salvar relatório", type="primary",
-                     use_container_width=True, key="relatorio_salvar_btn"):
-            if not professor_editor:
-                st.error("Informe o professor que está registrando a edição.")
-            elif not coordenador_sala:
-                st.error("Cadastre o coordenador desta turma em '📋 Gerenciar Turmas'.")
-            elif indicacao_grave and not descricao_ponto_grave.strip():
-                st.error("Descreva o ponto grave sinalizado pelo professor.")
-            elif data_fim < data_inicio:
-                st.error("A data final não pode ser anterior à data inicial.")
-            else:
-                payload_relatorio = {
-                    "turma":                    turma_sel,
-                    "ra":                       aluno_ra,
-                    "aluno":                    aluno_nome,
-                    "data_inicio":              str(data_inicio),
-                    "data_fim":                 str(data_fim),
-                    "professor_autor":          str(registro_relatorio.get("professor_autor", professor_editor)).strip() or professor_editor,
-                    "professor_responsavel_sala": "",
-                    "coordenador_sala":         coordenador_sala,
-                    "componente_curricular":    componente_curricular,
-                    "situacao_geral":           situacao_geral,
-                    "frequencia_percentual":    frequencia,
-                    "desenvolvimento_academico": desenvolvimento_academico,
-                    "observacoes_comportamentais": observacoes_comportamentais,
-                    "estrategias_adotadas":     estrategias_adotadas,
-                    "pontos_atencao":           pontos_atencao_manuais,
-                    "pontos_atencao_automaticos": pontos_automaticos,
-                    "indicacao_grave_professor": indicacao_grave,
-                    "descricao_ponto_grave":    descricao_ponto_grave.strip(),
-                    "ultima_edicao_por":        professor_editor,
-                    "professor_tutor":          professor_tutor_auto,
-                    "eletiva":                  eletiva_auto,
-                    "created_at":               registro_relatorio.get("created_at", datetime.now().isoformat()),
-                }
-                payload_relatorio["escrita_corrida_ultima"] = escrita_corrida_atual.strip()
-                payload_relatorio["escrita_corrida_historico"] = escrita_corrida_historico.strip()
-                if registro_relatorio and registro_relatorio.get("id"):
-                    sucesso, base = atualizar_relatorio_estudante(
-                        registro_relatorio.get("id"), payload_relatorio
-                    )
-                    if sucesso:
-                        st.session_state.relatorio_feedback = {
-                            "tipo": "success",
-                            "msg": f"Relatório de {aluno_nome} atualizado com sucesso ({base})."
-                        }
-                        st.rerun()
-                else:
-                    sucesso, base = salvar_relatorio_estudante(payload_relatorio)
-                    if sucesso:
-                        st.session_state.relatorio_feedback = {
-                            "tipo": "success",
-                            "msg": f"Relatório de {aluno_nome} criado com sucesso ({base})."
-                        }
-                        st.rerun()
-    with col_excluir:
-        if registro_relatorio and registro_relatorio.get("id"):
-            if st.button("🗑️ Excluir relatório",
-                         use_container_width=True, key="relatorio_excluir_btn"):
-                sucesso, base = excluir_relatorio_estudante(registro_relatorio.get("id"))
-                if sucesso:
-                    st.session_state.relatorio_feedback = {
-                        "tipo": "warning",
-                        "msg": f"Relatório #{registro_relatorio.get('id')} excluído ({base})."
-                    }
-                    st.rerun()
- 
-    st.markdown("---")
-    st.markdown("""
-    <div style="display:flex;align-items:center;gap:.5rem;margin:.25rem 0 .75rem 0;
-                padding-bottom:.5rem;border-bottom:2px solid #e2e8f0;position:relative;">
-        <div style="position:absolute;bottom:-2px;left:0;width:45px;height:2px;
-                    background:linear-gradient(90deg,#0f766e,transparent);border-radius:4px;"></div>
-        <span>🖨️</span>
-        <h3 style="margin:0;font-family:'Nunito',sans-serif;font-size:1rem;color:#0f172a;">
-            Imprimir Relatório em PDF
-        </h3>
-    </div>
-    """, unsafe_allow_html=True)
- 
-    if registro_relatorio and registro_relatorio.get("id"):
-        payload_pdf = dict(registro_relatorio)
-        payload_pdf["professor_tutor"] = str(registro_relatorio.get("professor_tutor", "") or professor_tutor_auto).strip()
-        payload_pdf["eletiva"]         = str(registro_relatorio.get("eletiva", "") or eletiva_auto).strip()
-        payload_pdf["escrita_corrida_ultima"] = escrita_corrida_atual.strip()
-        payload_pdf["escrita_corrida_historico"] = escrita_corrida_historico.strip()
- 
-        df_ocorr_pdf = pd.DataFrame()
-        if not df_ocorrencias.empty:
-            df_tmp = df_ocorrencias.copy()
-            df_tmp["_dt"] = pd.to_datetime(df_tmp.get("data", ""), format="%d/%m/%Y %H:%M", errors="coerce")
-            ini_ts = pd.Timestamp(str(registro_relatorio.get("data_inicio", data_inicio)))
-            fim_ts = pd.Timestamp(str(registro_relatorio.get("data_fim", data_fim)))
-            mask = (
-                (df_tmp.get("ra", pd.Series(dtype=str)).astype(str).str.strip() == aluno_ra) &
-                (df_tmp["_dt"].between(ini_ts, fim_ts + pd.Timedelta(days=1), inclusive="both"))
-            )
-            df_ocorr_pdf = df_tmp[mask].drop(columns=["_dt"], errors="ignore")
- 
-        if st.button("🖨️ Gerar PDF deste Relatório", type="primary",
-                     use_container_width=True, key="btn_imprimir_relatorio"):
-            try:
-                pdf_buffer = gerar_pdf_relatorio_estudante(payload_pdf, df_ocorr_pdf)
-                nome_arquivo = (
-                    f"Relatorio_{aluno_ra}_{aluno_nome.replace(' ', '_')}"
-                    f"_{datetime.now().strftime('%Y%m%d_%H%M')}.pdf"
-                )
-                st.download_button(
-                    "📥 Baixar PDF do Relatório",
-                    data=pdf_buffer,
-                    file_name=nome_arquivo,
-                    mime="application/pdf",
-                    use_container_width=True,
-                    key="download_relatorio_pdf"
-                )
-                st.success("✅ PDF gerado com sucesso!")
-            except Exception as e:
-                st.error(f"❌ Erro ao gerar PDF: {e}")
-    else:
-        st.info(
-            "Salve o relatório para habilitar a impressão, "
-            "ou use o botão abaixo para gerar PDF com os dados do formulário atual."
-        )
-        if st.button("🖨️ Gerar PDF (dados atuais)", use_container_width=True,
-                     key="btn_imprimir_relatorio_novo"):
-            payload_novo = {
-                "turma":                      turma_sel,
-                "ra":                         aluno_ra,
-                "aluno":                      aluno_nome,
-                "data_inicio":                str(data_inicio),
-                "data_fim":                   str(data_fim),
-                "professor_autor":            professor_editor,
-                "coordenador_sala":           coordenador_sala,
-                "componente_curricular":      componente_curricular,
-                "situacao_geral":             situacao_geral,
-                "frequencia_percentual":      frequencia,
-                "desenvolvimento_academico":  desenvolvimento_academico,
-                "observacoes_comportamentais": observacoes_comportamentais,
-                "estrategias_adotadas":       estrategias_adotadas,
-                "pontos_atencao":             pontos_atencao_manuais,
-                "pontos_atencao_automaticos": pontos_automaticos,
-                "indicacao_grave_professor":  indicacao_grave,
-                "descricao_ponto_grave":      descricao_ponto_grave.strip(),
-                "ultima_edicao_por":          professor_editor,
-                "professor_tutor":            professor_tutor_auto,
-                "eletiva":                    eletiva_auto,
-                "escrita_corrida_ultima":     escrita_corrida_atual.strip(),
-                "escrita_corrida_historico":  escrita_corrida_historico.strip(),
-            }
-            df_ocorr_novo = pd.DataFrame()
-            if not df_ocorrencias.empty:
-                df_tmp2 = df_ocorrencias.copy()
-                df_tmp2["_dt"] = pd.to_datetime(
-                    df_tmp2.get("data", ""), format="%d/%m/%Y %H:%M", errors="coerce"
-                )
-                ini_ts = pd.Timestamp(data_inicio)
-                fim_ts = pd.Timestamp(data_fim)
-                mask = (
-                    (df_tmp2.get("ra", pd.Series(dtype=str)).astype(str).str.strip() == aluno_ra) &
-                    (df_tmp2["_dt"].between(ini_ts, fim_ts + pd.Timedelta(days=1), inclusive="both"))
-                )
-                df_ocorr_novo = df_tmp2[mask].drop(columns=["_dt"], errors="ignore")
-            try:
-                pdf_buffer = gerar_pdf_relatorio_estudante(payload_novo, df_ocorr_novo)
-                nome_arquivo = (
-                    f"Relatorio_{aluno_ra}_{aluno_nome.replace(' ', '_')}"
-                    f"_{datetime.now().strftime('%Y%m%d_%H%M')}.pdf"
-                )
-                st.download_button(
-                    "📥 Baixar PDF",
-                    data=pdf_buffer,
-                    file_name=nome_arquivo,
-                    mime="application/pdf",
-                    use_container_width=True,
-                    key="download_relatorio_pdf_novo"
-                )
-                st.success("✅ PDF gerado!")
-            except Exception as e:
-                st.error(f"❌ Erro ao gerar PDF: {e}")
- 
-    st.markdown("---")
-    st.markdown("""
-    <div style="display:flex;align-items:center;gap:.5rem;margin:.25rem 0 .75rem 0;
-                padding-bottom:.5rem;border-bottom:2px solid #e2e8f0;position:relative;">
-        <div style="position:absolute;bottom:-2px;left:0;width:45px;height:2px;
-                    background:linear-gradient(90deg,#0f766e,transparent);border-radius:4px;"></div>
-        <span>📚</span>
-        <h3 style="margin:0;font-family:'Nunito',sans-serif;font-size:1rem;color:#0f172a;">
-            Relatórios da turma
-        </h3>
-    </div>
-    """, unsafe_allow_html=True)
- 
-    if relatorios_turma.empty:
-        st.info("Nenhum relatório cadastrado para esta turma ainda.")
-    else:
-        df_lista = relatorios_turma.copy()
-        df_lista["alerta"] = df_lista.apply(
-            lambda row: "Sim"
-            if _valor_booleano_seguro(row.get("indicacao_grave_professor", False))
-            or len(row.get("pontos_atencao_automaticos", [])) > 0
-            else "Não",
-            axis=1
-        )
-        if "updated_at" in df_lista.columns:
-            df_lista["updated_at"] = pd.to_datetime(
-                df_lista["updated_at"], errors="coerce"
-            ).dt.strftime("%d/%m/%Y %H:%M")
- 
-        def _buscar_tutor(row):
-            return str(row.get("professor_tutor", "")).strip() or obter_professor_tutor_do_aluno(
-                str(row.get("aluno", "")), str(row.get("turma", "")), str(row.get("ra", "")), TUTORIA
-            )
-        def _buscar_eletiva(row):
-            return str(row.get("eletiva", "")).strip() or obter_eletiva_do_aluno(
-                str(row.get("aluno", "")), str(row.get("turma", "")), str(row.get("ra", "")), ELETIVAS
-            )
-        df_lista["Tutor(a)"]  = df_lista.apply(_buscar_tutor, axis=1)
-        df_lista["Eletiva"]   = df_lista.apply(_buscar_eletiva, axis=1)
- 
-        colunas_relatorio = [
-            coluna for coluna in [
-                "id", "aluno", "ra", "data_inicio", "data_fim", "situacao_geral",
-                "Tutor(a)", "Eletiva", "coordenador_sala",
-                "ultima_edicao_por", "updated_at", "alerta"
-            ] if coluna in df_lista.columns
-        ]
-        st.dataframe(
-            df_lista[colunas_relatorio].sort_values(["data_fim", "aluno"], ascending=[False, True]),
-            use_container_width=True, hide_index=True
-        )
- 
-        csv_relatorios = df_lista.copy()
-        if "pontos_atencao_automaticos" in csv_relatorios.columns:
-            csv_relatorios["pontos_atencao_automaticos"] = csv_relatorios[
-                "pontos_atencao_automaticos"
-            ].apply(lambda itens: " | ".join(itens) if isinstance(itens, list) else str(itens))
-        st.download_button(
-            "📥 Exportar relatórios da turma em CSV",
-            data=csv_relatorios.to_csv(index=False).encode("utf-8-sig"),
-            file_name=f"relatorios_estudantes_{gerar_chave_segura(turma_sel).lower()}_{datetime.now().strftime('%Y%m%d')}.csv",
-            mime="text/csv",
-            use_container_width=True
-        )
- 
-        st.markdown("---")
-        st.subheader("📦 Imprimir Todos os Relatórios da Turma (ZIP)")
-        if st.button("📦 Gerar ZIP com PDFs da Turma", use_container_width=True,
-                     key="btn_zip_relatorios_turma"):
-            zip_buffer = BytesIO()
-            gerados = 0
-            with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zf:
-                for _, row in relatorios_turma.iterrows():
-                    payload_lote = row.to_dict()
-                    payload_lote["professor_tutor"] = (
-                        str(payload_lote.get("professor_tutor", "")).strip()
-                        or obter_professor_tutor_do_aluno(
-                            str(payload_lote.get("aluno", "")),
-                            str(payload_lote.get("turma", "")),
-                            str(payload_lote.get("ra", "")),
-                            TUTORIA,
-                        )
-                    )
-                    payload_lote["eletiva"] = (
-                        str(payload_lote.get("eletiva", "")).strip()
-                        or obter_eletiva_do_aluno(
-                            str(payload_lote.get("aluno", "")),
-                            str(payload_lote.get("turma", "")),
-                            str(payload_lote.get("ra", "")),
-                            ELETIVAS,
-                        )
-                    )
-                    df_ocorr_lote = pd.DataFrame()
-                    if not df_ocorrencias.empty:
-                        df_tmp3 = df_ocorrencias.copy()
-                        df_tmp3["_dt"] = pd.to_datetime(
-                            df_tmp3.get("data", ""), format="%d/%m/%Y %H:%M", errors="coerce"
-                        )
-                        ra_lote  = str(payload_lote.get("ra", "")).strip()
-                        ini_lote = pd.Timestamp(str(payload_lote.get("data_inicio", ""))) \
-                            if payload_lote.get("data_inicio") else pd.Timestamp("1900-01-01")
-                        fim_lote = pd.Timestamp(str(payload_lote.get("data_fim", ""))) \
-                            if payload_lote.get("data_fim") else pd.Timestamp("2100-12-31")
-                        mask_l = (
-                            (df_tmp3.get("ra", pd.Series(dtype=str)).astype(str).str.strip() == ra_lote) &
-                            (df_tmp3["_dt"].between(ini_lote, fim_lote + pd.Timedelta(days=1), inclusive="both"))
-                        )
-                        df_ocorr_lote = df_tmp3[mask_l].drop(columns=["_dt"], errors="ignore")
-                    try:
-                        pdf_lote = gerar_pdf_relatorio_estudante(payload_lote, df_ocorr_lote)
-                        nome_pdf = (
-                            f"Relatorio_{str(payload_lote.get('ra', '')).strip()}"
-                            f"_{str(payload_lote.get('aluno', '')).replace(' ', '_')}.pdf"
-                        )
-                        zf.writestr(nome_pdf, pdf_lote.getvalue())
-                        gerados += 1
-                    except Exception:
-                        pass
-            if gerados:
-                zip_buffer.seek(0)
-                st.download_button(
-                    "📥 Baixar ZIP com todos os PDFs",
-                    data=zip_buffer,
-                    file_name=f"Relatorios_{gerar_chave_segura(turma_sel)}_{datetime.now().strftime('%Y%m%d_%H%M')}.zip",
-                    mime="application/zip",
-                    use_container_width=True,
-                    key="download_zip_relatorios"
-                )
-                st.success(f"✅ {gerados} PDF(s) gerado(s)!")
-            else:
-                st.warning("Nenhum PDF foi gerado.")
- 
-    st.caption(
-        "Os relatórios usam o Supabase quando a tabela `relatorios_estudantes` estiver criada. "
-        "Fallback local em `data/relatorios_estudantes_local.json`."
-    )
-
-# ======================================================
-# ======================================================
-# PÁGINA 👥 ALUNOS E TURMAS
-# ======================================================
-
-elif "ALUNOS E TURMAS" in normalizar_texto(menu) or "IMPORTAR ALUNOS" in normalizar_texto(menu) or "GERENCIAR TURMAS" in normalizar_texto(menu) or "LISTA DE ALUNOS" in normalizar_texto(menu):
-    page_header("👥 Alunos e Turmas", "Importação, lista oficial e gerenciamento de turmas em um só lugar", "#2563eb")
-
-    st.info("Este módulo reúne Importar Alunos, Lista de Alunos e Gerenciar Turmas para evitar funções duplicadas e reduzir risco de perda de dados.")
-
-    aba_importar, aba_lista, aba_turmas, aba_resumo = st.tabs([
-        "📥 Importar alunos",
-        "📋 Lista de alunos",
-        "🏫 Gerenciar turmas",
-        "📊 Resumo por turno/etapa",
-    ])
-
-    with aba_importar:
-        st.subheader("📥 Importar alunos por turma")
-        st.caption("Importe alunos a partir de arquivos CSV da SEDUC.")
-
-        st.markdown("""
-        <div style="
-            background:linear-gradient(135deg,#f0fdf4,#dcfce7);
-            border:1.5px solid #86efac; border-left:5px solid #059669;
-            border-radius:16px; padding:1.25rem 1.5rem; margin-bottom:1.5rem;
-            box-shadow:0 4px 12px rgba(5,150,105,0.08);
-        ">
-            <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;">
-                <span style="font-size:1.1rem;">💡</span>
-                <b style="font-family:'Nunito',sans-serif;font-size:1rem;color:#065f46;">Como importar alunos</b>
-            </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.4rem;">
-                <div style="display:flex;align-items:center;gap:0.5rem;color:#14532d;font-size:0.875rem;">
-                    <span style="background:#059669;color:white;border-radius:99px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;flex-shrink:0;">1</span>
-                    Digite o nome da turma (Ex: 6º Ano A)
-                </div>
-                <div style="display:flex;align-items:center;gap:0.5rem;color:#14532d;font-size:0.875rem;">
-                    <span style="background:#059669;color:white;border-radius:99px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;flex-shrink:0;">2</span>
-                    Selecione o arquivo CSV da SEDUC
-                </div>
-                <div style="display:flex;align-items:center;gap:0.5rem;color:#14532d;font-size:0.875rem;">
-                    <span style="background:#059669;color:white;border-radius:99px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;flex-shrink:0;">3</span>
-                    O sistema identifica as colunas automaticamente
-                </div>
-                <div style="display:flex;align-items:center;gap:0.5rem;color:#14532d;font-size:0.875rem;">
-                    <span style="background:#059669;color:white;border-radius:99px;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;flex-shrink:0;">4</span>
-                    Clique em 🚀 Importar Alunos
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-
-        turma_alunos = st.text_input("🏫 Nome da TURMA:", placeholder="Ex: 6º Ano B, 1º Ano D", key="turma_import")
-        arquivo_upload = st.file_uploader("📁 Selecione o arquivo CSV da SEDUC", type=["csv"], key="arquivo_csv")
-
-        if arquivo_upload is not None:
-            try:
-                # =========================================================
-                # IMPORTAÇÃO SEDUC — LEITURA PADRÃO AUTOMÁTICA
-                # =========================================================
-                # O CSV da SEDUC costuma vir com linhas vazias antes do cabeçalho:
-                # ;;; 
-                # ;;;
-                # Nome do Aluno;RA;Dig. RA;Situação do Aluno
-                # Por isso, a leitura é feita sem cabeçalho e o sistema localiza
-                # automaticamente a linha onde estão Nome do Aluno, RA e Situação.
-
-                arquivo_upload.seek(0)
-                df_import = _ler_csv_lista_seduc(arquivo_upload)
-
-                if df_import is None or df_import.empty:
-                    raise ValueError(
-                        "Não foi possível ler a lista de alunos. Verifique se o arquivo é o CSV oficial da SEDUC."
-                    )
-
-                def _normalizar_coluna_importacao(valor: str) -> str:
-                    texto = normalizar_texto(str(valor or ""))
-                    texto = texto.replace(".", " ").replace("_", " ").replace("-", " ")
-                    return " ".join(texto.split())
-
-                # Limpeza final dos dados.
-                df_import = df_import.replace(r"^\s*$", "", regex=True)
-                df_import = df_import.loc[~df_import.apply(lambda linha: all(str(v).strip() == "" for v in linha), axis=1)]
-                df_import = df_import.reset_index(drop=True)
-
-                # Remove eventual repetição do cabeçalho dentro do corpo.
-                if len(df_import) > 0:
-                    primeira_coluna = df_import.columns[0]
-                    df_import = df_import[
-                        df_import[primeira_coluna].apply(lambda v: "NOME DO ALUNO" not in normalizar_texto(v))
-                    ].reset_index(drop=True)
-
-                colunas = df_import.columns.tolist()
-
-                def _detectar_coluna_ra(colunas_df: list[str]) -> str | None:
-                    for col in colunas_df:
-                        col_norm = _normalizar_coluna_importacao(col)
-                        if "DIG" in col_norm:
-                            continue
-                        if col_norm == "RA" or col_norm.endswith(" RA") or " RA " in f" {col_norm} ":
-                            return col
-
-                    # Fallback por conteúdo: RA costuma ser numérico e ter 7+ dígitos.
-                    for col in colunas_df:
-                        col_norm = _normalizar_coluna_importacao(col)
-                        if "DIG" in col_norm:
-                            continue
-                        amostra = df_import[col].dropna().astype(str).head(12)
-                        qtd_ra = 0
-                        for val in amostra:
-                            digitos = "".join(c for c in str(val) if c.isdigit())
-                            if len(digitos) >= 7:
-                                qtd_ra += 1
-                        if qtd_ra >= 3:
-                            return col
-                    return None
-
-                def _detectar_coluna_nome(colunas_df: list[str]) -> str | None:
-                    for col in colunas_df:
-                        col_norm = _normalizar_coluna_importacao(col)
-                        if ("NOME" in col_norm and "ALUNO" in col_norm) or col_norm == "NOME":
-                            return col
-
-                    # Fallback por conteúdo: nomes costumam ter letras e espaços.
-                    melhor_col = None
-                    melhor_pontos = -1
-                    for col in colunas_df:
-                        pontos = 0
-                        for val in df_import[col].dropna().astype(str).head(12):
-                            texto_val = str(val).strip()
-                            if len(texto_val) >= 6 and any(ch.isalpha() for ch in texto_val) and not texto_val.isdigit():
-                                pontos += 1
-                        if pontos > melhor_pontos:
-                            melhor_pontos = pontos
-                            melhor_col = col
-                    return melhor_col if melhor_pontos >= 3 else None
-
-                def _detectar_coluna_situacao(colunas_df: list[str]) -> str | None:
-                    for col in colunas_df:
-                        col_norm = _normalizar_coluna_importacao(col)
-                        if "SITUACAO" in col_norm or "STATUS" in col_norm:
-                            return col
-                    return None
-
-                col_ra = _detectar_coluna_ra(colunas)
-                col_nome = _detectar_coluna_nome(colunas)
-                col_situacao = _detectar_coluna_situacao(colunas)
-
-                st.success(f"✅ Arquivo lido no padrão SEDUC! {len(df_import)} estudantes encontrados.")
-                st.write("### 👀 Pré-visualização dos dados:")
-                st.dataframe(df_import.head(10), use_container_width=True)
-
-                # Mostra a identificação de colunas de forma discreta.
-                with st.expander("🔍 Colunas identificadas automaticamente", expanded=False):
-                    st.write(f"**Nome:** {col_nome or 'não identificado'}")
-                    st.write(f"**RA:** {col_ra or 'não identificado'}")
-                    st.write(f"**Situação:** {col_situacao or 'não encontrada — será usado Ativo'}")
-
-                # Só pede seleção manual se realmente não conseguir identificar.
-                if col_ra is None or col_nome is None:
-                    st.warning("⚠️ Não foi possível identificar automaticamente todas as colunas. Selecione manualmente:")
-                    col1, col2 = st.columns(2)
-                    with col1:
-                        col_ra = st.selectbox("Coluna do RA:", colunas)
-                        col_nome = st.selectbox("Coluna do Nome:", colunas)
-                    with col2:
-                        col_situacao = st.selectbox("Coluna da Situação (opcional):", ["Não usar"] + colunas)
-                        if col_situacao == "Não usar":
-                            col_situacao = None
-
-                st.markdown("---")
-
-                df_alunos_existente = carregar_alunos()
-                turma_alunos_padronizada = formatar_turma_eletiva(turma_alunos)
-
-                if turma_alunos_padronizada:
-                    turmas_existentes = df_alunos_existente["turma"].unique().tolist() if not df_alunos_existente.empty and "turma" in df_alunos_existente.columns else []
-                    if turma_alunos_padronizada in turmas_existentes:
-                        st.warning(f"⚠️ A turma **{turma_alunos_padronizada}** já existe. Estudantes com o mesmo RA serão atualizados.")
-
-                if st.button("🚀 IMPORTAR ALUNOS", type="primary", use_container_width=True):
-                    if not turma_alunos_padronizada:
-                        st.error("❌ Digite o nome da turma.")
-                    elif col_ra is None or col_nome is None:
-                        st.error("❌ É necessário identificar as colunas de RA e Nome.")
-                    else:
-                        novos = 0
-                        atualizados = 0
-                        ignorados = 0
-                        erros = 0
-
-                        progress = st.progress(0)
-                        status = st.empty()
-                        total = len(df_import)
-
-                        for i, (_, row) in enumerate(df_import.iterrows()):
-                            try:
-                                ra_valor = row.get(col_ra, "")
-                                ra_str = "".join(c for c in str(ra_valor or "") if c.isdigit())
-
-                                if not ra_str or len(ra_str) < 5:
-                                    erros += 1
-                                    continue
-
-                                nome_valor = row.get(col_nome, "")
-                                nome_str = str(nome_valor or "").strip()
-
-                                if not nome_str or normalizar_texto(nome_str) in ("NAN", "NONE", "NOME DO ALUNO"):
-                                    erros += 1
-                                    continue
-
-                                sit_str = "Ativo"
-                                if col_situacao:
-                                    sit_valor = row.get(col_situacao, "")
-                                    if str(sit_valor or "").strip():
-                                        sit_original = str(sit_valor).strip()
-                                        sit_lower = normalizar_texto(sit_original)
-
-                                        if "TRANSFER" in sit_lower:
-                                            sit_str = "Transferido"
-                                        elif "REMANEJ" in sit_lower:
-                                            sit_str = "Remanejado"
-                                        elif "BAIX" in sit_lower:
-                                            sit_str = "Baixado"
-                                        elif "INATIV" in sit_lower:
-                                            sit_str = "Inativo"
-                                        elif "ATIV" in sit_lower:
-                                            sit_str = "Ativo"
-                                        else:
-                                            sit_str = sit_original
-
-                                aluno = {
-                                    "ra": ra_str,
-                                    "nome": nome_str,
-                                    "turma": turma_alunos_padronizada,
-                                    "situacao": sit_str
-                                }
-
-                                existe = (
-                                    df_alunos_existente[df_alunos_existente["ra"].astype(str) == ra_str]
-                                    if not df_alunos_existente.empty and "ra" in df_alunos_existente.columns
-                                    else pd.DataFrame()
-                                )
-
-                                if not existe.empty:
-                                    if atualizar_aluno(ra_str, aluno):
-                                        atualizados += 1
-                                    else:
-                                        erros += 1
-                                else:
-                                    if salvar_aluno(aluno):
-                                        novos += 1
-                                    else:
-                                        erros += 1
-
-                            except Exception as e:
-                                logger.error(f"Erro ao importar aluno da linha {i}: {e}")
-                                erros += 1
-
-                            if total:
-                                progress.progress((i + 1) / total)
-                            status.text(f"Processando... {i + 1}/{total} | ✅ Novos: {novos} | 🔄 Atualizados: {atualizados}")
-
-                        progress.empty()
-                        status.empty()
-
-                        if novos + atualizados > 0:
-                            st.markdown(f"""
-                            <div style="
-                                background:linear-gradient(135deg,#f0fdf4,#dcfce7);
-                                border:1.5px solid #86efac; border-left:5px solid #059669;
-                                border-radius:16px; padding:1.1rem 1.5rem; margin:0.75rem 0;
-                                box-shadow:0 4px 12px rgba(5,150,105,0.1);
-                            ">
-                                <div style="display:flex;align-items:center;gap:0.5rem;">
-                                    <span style="font-size:1.2rem;">🎉</span>
-                                    <div>
-                                        <div style="font-family:'Nunito',sans-serif;font-weight:800;color:#065f46;font-size:1rem;">Importação concluída com sucesso!</div>
-                                        <div style="color:#15803d;font-size:0.85rem;">{novos} novos · {atualizados} atualizados</div>
-                                    </div>
-                                </div>
-                            </div>
-                            """, unsafe_allow_html=True)
-                            st.balloons()
-
-                        col1, col2, col3, col4 = st.columns(4)
-                        col1.metric("🆕 Novos", novos)
-                        col2.metric("🔄 Atualizados", atualizados)
-                        col3.metric("⚠️ Ignorados", ignorados)
-                        col4.metric("❌ Erros", erros)
-
-                        if novos + atualizados > 0:
-                            carregar_alunos.clear()
-                            try:
-                                df_alunos_atualizado = carregar_alunos()
-                                sync_stats = sincronizar_turmas_listas_com_base(df_alunos_atualizado, origem="importacao_alunos")
-                                total_sync = sync_stats.get("eletivas", 0) + sync_stats.get("tutoria", 0)
-                                if total_sync:
-                                    st.session_state["importacao_sync_listas_msg"] = (
-                                        f"Listas atualizadas: {sync_stats.get('eletivas', 0)} vínculo(s) de eletiva "
-                                        f"e {sync_stats.get('tutoria', 0)} vínculo(s) de tutoria tiveram a turma ajustada."
-                                    )
-                            except Exception as e:
-                                logger.warning(f"Não foi possível sincronizar turmas nas listas após importação: {e}")
-                            st.rerun()
-
-            except Exception as e:
-                st.error(f"❌ Erro ao processar arquivo: {str(e)}")
-        else:
-            st.info("📁 Selecione um arquivo CSV para começar.")
-
-        sync_msg_importacao = st.session_state.pop("importacao_sync_listas_msg", "")
-        if sync_msg_importacao:
-            st.success(sync_msg_importacao)
-
-        st.markdown("---")
-        st.markdown("""
-        <div style="display:flex;align-items:center;gap:0.5rem;margin:1rem 0 0.5rem 0;padding-bottom:0.5rem;border-bottom:2px solid #e2e8f0;position:relative;">
-            <div style="position:absolute;bottom:-2px;left:0;width:45px;height:2px;background:linear-gradient(90deg,#059669,transparent);border-radius:4px;"></div>
-            <span>📊</span>
-            <h3 style="margin:0;font-family:'Nunito',sans-serif;font-size:1rem;color:#0f172a;">Turmas cadastradas no sistema</h3>
-        </div>
-        """, unsafe_allow_html=True)
-        if not df_alunos.empty:
-            resumo = df_alunos.groupby("turma").size().reset_index(name="Total")
-            resumo.columns = ["Turma", "Total de Alunos"]
-            st.dataframe(resumo.sort_values("Turma"), use_container_width=True, hide_index=True)
-        else:
-            st.info("Nenhuma turma cadastrada ainda.")
-
-    # ======================================================
-
-    with aba_lista:
-        st.subheader("👥 Lista de alunos")
-        st.caption("Cadastro, edição, filtros e consulta de estudantes.")
-
-        tab1, tab2, tab3 = st.tabs(["📋 Listar Alunos", "➕ Cadastrar Aluno", "✏️ Editar/Excluir"])
-
-        with tab1:
-            if df_alunos.empty:
-                st.info("📭 Nenhum aluno cadastrado. Use a aba '➕ Cadastrar Aluno' ou '📥 Importar Alunos'.")
-            else:
-                df_alunos_lista = df_alunos.copy()
-                col1, col2, col3 = st.columns(3)
-
-                with col1:
-                    turmas_disp = ["Todas"] + sorted(df_alunos_lista["turma"].dropna().unique().tolist())
-                    filtro_turma = st.selectbox("🏫 Filtrar por Turma", turmas_disp, key="filtro_turma_lista")
-
-                with col2:
-                    if "situacao" in df_alunos_lista.columns:
-                        df_alunos_lista["situacao_norm"] = df_alunos_lista["situacao"].astype(str).str.strip().str.title()
-                        situacoes_unicas = sorted(df_alunos_lista["situacao_norm"].dropna().unique().tolist())
-                    else:
-                        df_alunos_lista["situacao_norm"] = "Ativo"
-                        situacoes_unicas = ["Ativo"]
-
-                    situacoes_disp = ["Ativos", "Todos"] + situacoes_unicas
-                    filtro_situacao = st.selectbox("📊 Situação", situacoes_disp, index=0, key="filtro_situacao_lista")
-
-                with col3:
-                    busca_nome = st.text_input("🔍 Buscar por Nome ou RA", placeholder="Digite nome ou RA", key="busca_lista")
-
-                df_view = df_alunos_lista.copy()
-                if filtro_turma != "Todas":
-                    df_view = df_view[df_view["turma"] == filtro_turma]
-
-                if filtro_situacao == "Ativos":
-                    df_view = df_view[df_view["situacao_norm"] == "Ativo"]
-                elif filtro_situacao != "Todos":
-                    df_view = df_view[df_view["situacao_norm"] == filtro_situacao]
-
-                if busca_nome:
-                    df_view = df_view[
-                        df_view["nome"].astype(str).str.contains(busca_nome, case=False, na=False) |
-                        df_view["ra"].astype(str).str.contains(busca_nome, na=False)
-                    ]
-
-                total_geral = len(df_alunos_lista)
-                total_ativos = len(df_alunos_lista[df_alunos_lista["situacao_norm"] == "Ativo"])
-
-                col1, col2, col3 = st.columns(3)
-                with col1:
-                    st.metric("👥 Total de Alunos", total_geral)
-                with col2:
-                    st.metric("✅ Alunos Ativos", total_ativos)
-                with col3:
-                    st.metric("📋 Exibindo", len(df_view))
-
-                st.markdown("---")
-
-                if df_view.empty:
-                    st.info("📭 Nenhum aluno encontrado com os filtros selecionados.")
-                else:
-                    df_display = df_view.drop(columns=["situacao_norm"], errors="ignore")
-                    colunas_exibir = [col for col in ["ra", "nome", "turma", "situacao"] if col in df_display.columns]
-                    st.dataframe(df_display[colunas_exibir].sort_values(["turma", "nome"]), use_container_width=True, hide_index=True)
-
-                    csv = df_display.to_csv(index=False, encoding="utf-8-sig")
-                    st.download_button(
-                        label="📥 Exportar Lista (CSV)",
-                        data=csv,
-                        file_name=f"alunos_{filtro_situacao.lower()}_{datetime.now().strftime('%Y%m%d')}.csv",
-                        mime="text/csv",
-                        key="btn_exportar_csv_lista",
-                    )
-
-        with tab2:
-            st.subheader("➕ Cadastrar Novo Aluno")
-
-            with st.form("form_cadastrar_aluno"):
-                col1, col2 = st.columns(2)
-                with col1:
-                    ra = st.text_input("RA *", placeholder="Ex: 123456")
-                    nome = st.text_input("Nome Completo *", placeholder="Ex: João da Silva")
-                    turma = st.text_input("Turma *", placeholder="Ex: 6º Ano A")
-                with col2:
-                    situacao = st.selectbox("Situação", ["Ativo", "Transferido", "Inativo", "Remanejado"], index=0)
-                    responsavel = st.text_input("Responsável", placeholder="Nome do responsável")
-
-                if st.form_submit_button("💾 Salvar Aluno", type="primary"):
-                    if not ra or not nome or not turma:
-                        st.error("❌ RA, Nome e Turma são obrigatórios!")
-                    else:
-                        if not df_alunos.empty and ra.strip() in df_alunos["ra"].astype(str).values:
-                            st.error(f"❌ RA {ra} já está cadastrado!")
-                        else:
-                            aluno = {
-                                "ra": ra.strip(),
-                                "nome": nome.strip(),
-                                "turma": turma.strip(),
-                                "situacao": situacao,
-
-                            }
-
-                            if salvar_aluno(aluno):
-                                st.success(f"✅ Aluno {nome} cadastrado com sucesso!")
-                                carregar_alunos.clear()
-                                st.rerun()
-                            else:
-                                st.error("❌ Erro ao salvar aluno.")
-
-        with tab3:
-            if df_alunos.empty:
-                st.info("📭 Nenhum aluno cadastrado.")
-            else:
-                st.subheader("✏️ Editar ou Excluir Aluno")
-                df_busca = df_alunos.copy()
-                if "situacao" in df_busca.columns:
-                    df_busca["situacao_norm"] = df_busca["situacao"].astype(str).str.strip().str.title()
-                    ativos = df_busca[df_busca["situacao_norm"] == "Ativo"]
-                    if not ativos.empty:
-                        df_busca = ativos
-
-                df_busca = df_busca.sort_values(["turma", "nome"])
-                opcoes_alunos = []
-                for _, row in df_busca.iterrows():
-                    sit = row.get("situacao", "Ativo")
-                    opcoes_alunos.append(f"{row['nome']} - {row['turma']} (RA: {row['ra']}) [{sit}]")
-
-                aluno_selecionado = st.selectbox("Selecione o Aluno", opcoes_alunos, key="aluno_editar")
-
-                if aluno_selecionado:
-                    ra_selecionado = aluno_selecionado.split("(RA: ")[1].split(")")[0].strip()
-                    aluno_info = df_alunos[df_alunos["ra"] == ra_selecionado].iloc[0]
-
-                    st.markdown("---")
-                    st.subheader("📝 Editar Informações")
-
-                    with st.form("form_editar_aluno"):
-                        col1, col2 = st.columns(2)
-                        with col1:
-                            novo_nome = st.text_input("Nome *", value=aluno_info.get("nome", ""))
-                            nova_turma = st.text_input("Turma *", value=aluno_info.get("turma", ""))
-                            sit_atual = aluno_info.get("situacao", "Ativo")
-                            if sit_atual not in ["Ativo", "Transferido", "Inativo", "Remanejado"]:
-                                sit_atual = "Ativo"
-                            nova_situacao = st.selectbox(
-                                "Situação",
-                                ["Ativo", "Transferido", "Inativo", "Remanejado"],
-                                index=["Ativo", "Transferido", "Inativo", "Remanejado"].index(sit_atual),
-                            )
-                        with col2:
-                            novo_responsavel = st.text_input("Responsável", value=str(aluno_info.get("responsavel", "")))
-
-                        st.info(f"**RA:** {aluno_info.get('ra')} (não pode ser alterado)")
-
-                        if st.form_submit_button("💾 Salvar Alterações", type="primary"):
-                            dados_atualizados = {
-                                "nome": novo_nome.strip(),
-                                "turma": nova_turma.strip(),
-                                "situacao": nova_situacao,
-
-                            }
-
-                            if atualizar_aluno(str(aluno_info["ra"]), dados_atualizados):
-                                st.success("✅ Aluno atualizado com sucesso!")
-                                carregar_alunos.clear()
-                                st.rerun()
-                            else:
-                                st.error("❌ Erro ao atualizar aluno.")
-
-                    st.markdown("---")
-                    st.subheader("🗑️ Excluir Aluno")
-                    st.warning(f"⚠️ Esta ação é irreversível! O aluno **{aluno_info['nome']}** (RA: {aluno_info['ra']}) será removido permanentemente.")
-
-                    if st.button("🗑️ Excluir Aluno", type="secondary", key="btn_excluir_aluno_tab3"):
-                        st.session_state.confirmar_exclusao_aluno = aluno_info["ra"]
-                        st.rerun()
-
-                    if st.session_state.get("confirmar_exclusao_aluno"):
-                        ra_excluir = st.session_state.confirmar_exclusao_aluno
-                        aluno_excluir = df_alunos[df_alunos["ra"] == ra_excluir].iloc[0] if not df_alunos[df_alunos["ra"] == ra_excluir].empty else None
-
-                        if aluno_excluir is not None:
-                            st.error(f"⚠️ Confirmar exclusão de **{aluno_excluir['nome']}**?")
-
-                            col1, col2 = st.columns(2)
-                            with col1:
-                                if st.button("✅ Confirmar Exclusão", type="primary", key="confirm_excluir_aluno_tab3"):
-                                    if ACCESS_CONTEXT.role in {"manager", "local"}:
-                                        resposta_exclusao = _supabase_mutation("DELETE", f"alunos?ra=eq.{ra_excluir}", None, "excluir aluno")
-                                        r = type("R", (), {"status_code": 204})()
-                                        if resposta_exclusao:
-                                            st.success(f"✅ Aluno {aluno_excluir['nome']} excluído!")
-                                            carregar_alunos.clear()
-                                            del st.session_state.confirmar_exclusao_aluno
-                                            st.rerun()
-                                        else:
-                                            st.error("❌ Erro ao excluir aluno.")
-                                    else:
-                                        st.error("A exclusao exige uma conta de gestao autorizada.")
-                            with col2:
-                                if st.button("❌ Cancelar", key="cancel_excluir_aluno_tab3"):
-                                    del st.session_state.confirmar_exclusao_aluno
-                                    st.rerun()
-
-    # ======================================================
-
-    with aba_turmas:
-        st.subheader("📋 Gerenciar turmas")
-        st.caption("Visualize, edite, substitua listas e organize coordenadores por turma.")
-
-        if df_alunos.empty:
-            st.info("📭 Nenhuma turma cadastrada. Use '👥 Alunos e Turmas > 📥 Importar alunos' para começar.")
-        else:
-            sync_msg_turma = st.session_state.pop("turma_sync_listas_msg", "")
-            if sync_msg_turma:
-                st.success(sync_msg_turma)
-            df_config_turmas = carregar_config_turmas()
-            mapa_coord_turma = {}
-            mapa_updated_turma = {}
-            if not df_config_turmas.empty and "turma" in df_config_turmas.columns:
-                for _, cfg in df_config_turmas.iterrows():
-                    turma_cfg = str(cfg.get("turma", "")).strip()
-                    if turma_cfg:
-                        mapa_coord_turma[turma_cfg] = str(cfg.get("coordenador_sala", "")).strip()
-                        mapa_updated_turma[turma_cfg] = str(cfg.get("updated_at", "")).strip()
-            coordenadores_disponiveis = []
-            if not df_professores.empty and "cargo" in df_professores.columns:
-                coordenadores_disponiveis = sorted([
-                    str(row.get("nome", "")).strip()
-                    for _, row in df_professores.iterrows()
-                    if "COORDEN" in normalizar_texto(row.get("cargo", ""))
-                    and str(row.get("nome", "")).strip()
-                ])
-
-            st.markdown("""
-            <div style="display:flex;align-items:center;gap:0.5rem;margin:0.5rem 0 0.75rem 0;padding-bottom:0.5rem;border-bottom:2px solid #e2e8f0;position:relative;">
-                <div style="position:absolute;bottom:-2px;left:0;width:45px;height:2px;background:linear-gradient(90deg,#059669,transparent);border-radius:4px;"></div>
-                <span>📊</span>
-                <h3 style="margin:0;font-family:'Nunito',sans-serif;font-size:1rem;color:#0f172a;">Resumo das Turmas</h3>
-            </div>
-            """, unsafe_allow_html=True)
-            turmas_info = df_alunos.groupby("turma").agg(total_alunos=("ra", "count")).reset_index().sort_values("turma")
-
-            for _, row in turmas_info.iterrows():
-                with st.container():
-                    col1, col2, col3, col4, col5 = st.columns([3, 1, 1, 1, 1])
-                    with col1:
-                        st.markdown(f"""
-                        <div style="
-                            background:white; border:1.5px solid #e2e8f0;
-                            border-radius:14px; padding:1rem 1.25rem;
-                            box-shadow:0 2px 6px rgba(15,23,42,0.06);
-                            display:flex; align-items:center; gap:0.75rem;
-                            border-left:4px solid #2563eb;
-                        ">
-                            <div style="font-size:1.4rem;">🏫</div>
-                            <div>
-                                <div style="font-family:'Nunito',sans-serif;font-weight:700;font-size:1rem;color:#0f172a;">{row['turma']}</div>
-                                <div style="font-size:0.78rem;color:#64748b;font-weight:500;">{row['total_alunos']} alunos cadastrados</div>
-                                <div style="font-size:0.76rem;color:#0f766e;font-weight:600;margin-top:0.15rem;">Coordenador(a): {mapa_coord_turma.get(row['turma'], 'Não vinculado')}</div>
-                                <div style="font-size:0.72rem;color:#64748b;font-weight:600;margin-top:0.12rem;">Última atualização da lista: {_formatar_data_curta(mapa_updated_turma.get(row['turma'], ''))}</div>
-                            </div>
-                        </div>
-                        """, unsafe_allow_html=True)
-                    with col2:
-                        if st.button("👁️ Ver", key=f"ver_turma_{row['turma']}"):
-                            st.session_state.turma_selecionada = row["turma"]
-                            st.rerun()
-                    with col3:
-                        if st.button("✏️ Editar", key=f"edit_turma_{row['turma']}"):
-                            st.session_state.turma_para_editar = row["turma"]
-                            st.rerun()
-                    with col4:
-                        if st.button("🔄 Substituir", key=f"sub_turma_{row['turma']}"):
-                            st.session_state.turma_para_substituir = row["turma"]
-                            st.rerun()
-                    with col5:
-                        if st.button("🗑️ Deletar", key=f"del_turma_{row['turma']}"):
-                            st.session_state.turma_para_deletar = row["turma"]
-                            st.rerun()
-
-            if st.session_state.get("turma_selecionada"):
-                turma = st.session_state.turma_selecionada
-                st.markdown("---")
-                st.subheader(f"👥 Alunos da Turma {turma}")
-                alunos_turma = df_alunos[df_alunos["turma"] == turma]
-                st.dataframe(alunos_turma[["ra", "nome", "situacao"]], use_container_width=True, hide_index=True)
-                if st.button("❌ Fechar Visualização"):
-                    st.session_state.turma_selecionada = None
-                    st.rerun()
-
-            if st.session_state.get("turma_para_editar"):
-                turma_antiga = st.session_state.turma_para_editar
-                st.markdown("---")
-                st.subheader(f"✏️ Editar Turma: {turma_antiga}")
-                novo_nome = st.text_input("Novo nome da turma", value=turma_antiga)
-                coord_atual = mapa_coord_turma.get(turma_antiga, "")
-                opcoes_coord_turma = coordenadores_disponiveis + (["Digitar manualmente"] if coordenadores_disponiveis else ["Digitar manualmente"])
-                idx_coord_turma = opcoes_coord_turma.index(coord_atual) if coord_atual in opcoes_coord_turma else len(opcoes_coord_turma) - 1
-                coord_sel_turma = st.selectbox("Coordenador(a) da sala", opcoes_coord_turma, index=idx_coord_turma, key="coord_turma_edit")
-                coord_manual_turma = ""
-                if coord_sel_turma == "Digitar manualmente":
-                    coord_manual_turma = st.text_input("Nome do coordenador(a)", value=coord_atual if coord_atual not in coordenadores_disponiveis else "", key="coord_turma_manual")
-                coordenador_turma_final = coord_manual_turma.strip() if coord_sel_turma == "Digitar manualmente" else coord_sel_turma
-                col1, col2 = st.columns(2)
-                with col1:
-                    if st.button("💾 Salvar Alterações", type="primary"):
-                        if not novo_nome.strip():
-                            st.error("❌ Nome da turma não pode ser vazio.")
-                        elif not coordenador_turma_final:
-                            st.error("❌ Informe o coordenador(a) da sala.")
-                        elif novo_nome == turma_antiga:
-                            sucesso_cfg, _ = salvar_config_turma(turma_antiga, coordenador_turma_final)
-                            if sucesso_cfg:
-                                st.success("✅ Coordenador(a) da turma atualizado com sucesso!")
-                                st.session_state.turma_para_editar = None
-                                st.rerun()
-                        else:
-                            sucesso = editar_nome_turma(turma_antiga, novo_nome)
-                            if sucesso:
-                                renomear_config_turma(turma_antiga, novo_nome)
-                                salvar_config_turma(novo_nome, coordenador_turma_final)
-                                st.success(f"✅ Turma renomeada para {novo_nome}!")
-                                st.session_state.turma_para_editar = None
-                                st.rerun()
-                with col2:
-                    if st.button("❌ Cancelar"):
-                        st.session_state.turma_para_editar = None
-                        st.rerun()
-
-            if st.session_state.get("turma_para_substituir"):
-                turma = st.session_state.turma_para_substituir
-                st.markdown("---")
-                st.subheader(f"🔄 Substituir Turma {turma}")
-
-                st.markdown("""
-                <div style="
-                    background:linear-gradient(135deg,#eff6ff,#dbeafe);
-                    border:1.5px solid #93c5fd; border-left:5px solid #2563eb;
-                    border-radius:14px; padding:1rem 1.25rem; margin-bottom:1rem;
-                ">
-                    <div style="color:#1e40af;font-size:0.875rem;">
-                        📁 Envie o arquivo CSV da SEDUC para substituir <b>todos os alunos</b> desta turma. Esta ação não pode ser desfeita.
-                    </div>
-                </div>
-                """, unsafe_allow_html=True)
-
-                arquivo = st.file_uploader("Arquivo CSV", type=["csv"], key="substituir_csv")
-
-                if arquivo is not None:
-                    try:
-                        df_import_raw = _ler_csv_lista_seduc(arquivo)
-                        df_lista_essencial, cols_detectadas = _normalizar_colunas_lista_seduc(df_import_raw)
-
-                        st.success("✅ Arquivo carregado com sucesso.")
-                        st.caption(
-                            "O sistema usará somente os campos essenciais: Nome do Aluno, RA e Situação do Aluno. "
-                            "As demais colunas serão ignoradas."
-                        )
-
-                        with st.expander("🔍 Colunas identificadas", expanded=False):
-                            st.write(f"**Nome:** {cols_detectadas.get('col_nome') or 'não identificado'}")
-                            st.write(f"**RA:** {cols_detectadas.get('col_ra') or 'não identificado'}")
-                            st.write(f"**Situação:** {cols_detectadas.get('col_situacao') or 'não identificada'}")
-
-                        if df_lista_essencial.empty:
-                            st.error("❌ Não foi possível identificar Nome do Aluno, RA e Situação na lista. A turma atual NÃO será alterada.")
-                            st.dataframe(df_import_raw.head(10), use_container_width=True)
-                        else:
-                            previa = df_lista_essencial.copy()
-                            previa.insert(0, "turma", turma)
-                            st.write("### 👀 Pré-visualização que será usada")
-                            st.dataframe(previa.head(30), use_container_width=True, hide_index=True)
-
-                            c1, c2, c3 = st.columns(3)
-                            c1.metric("Estudantes válidos", len(df_lista_essencial))
-                            c2.metric("Ativos", int((df_lista_essencial["situacao"].astype(str).str.upper() == "ATIVO").sum()))
-                            c3.metric("Transferidos/Outros", int((df_lista_essencial["situacao"].astype(str).str.upper() != "ATIVO").sum()))
-
-                            if st.button("🔄 Confirmar Substituição", type="primary"):
-                                df_alunos_existente = carregar_alunos()
-                                resultado = _substituir_lista_oficial_turma_com_segurança(turma, df_lista_essencial, df_alunos_existente)
-
-                                if resultado.get("erros", 0):
-                                    st.warning(
-                                        f"Lista atualizada parcialmente: {resultado.get('inseridos', 0)} novo(s), "
-                                        f"{resultado.get('atualizados', 0)} atualizado(s), {resultado.get('erros', 0)} erro(s). "
-                                        "Por segurança, alunos antigos não encontrados no arquivo novo não foram removidos."
-                                    )
-                                else:
-                                    st.success(
-                                        f"✅ Lista oficial da turma {turma} substituída com segurança: "
-                                        f"{resultado.get('inseridos', 0)} novo(s), "
-                                        f"{resultado.get('atualizados', 0)} atualizado(s), "
-                                        f"{resultado.get('removidos', 0)} removido(s)."
-                                    )
-
-                                sync_stats = resultado.get("sync", {}) or {}
-                                total_sync = sync_stats.get("eletivas", 0) + sync_stats.get("tutoria", 0)
-                                st.session_state["turma_sync_listas_msg"] = (
-                                    f"Última substituição da turma {turma}: {datetime.now().strftime('%d/%m/%Y %H:%M')}. "
-                                    f"Listas compartilhadas atualizadas: {sync_stats.get('eletivas', 0)} vínculo(s) de eletiva "
-                                    f"e {sync_stats.get('tutoria', 0)} vínculo(s) de tutoria. "
-                                    f"Backup local criado antes da alteração."
-                                )
-                                st.session_state.turma_para_substituir = None
-                                st.rerun()
-
-                    except Exception as e:
-                        st.error(f"❌ Erro ao processar o arquivo: {e}")
-
-                if st.button("❌ Cancelar Substituição"):
-                    st.session_state.turma_para_substituir = None
-                    st.rerun()
-
-            if st.session_state.get("turma_para_deletar"):
-                turma = st.session_state.turma_para_deletar
-                st.markdown("---")
-                st.error(f"⚠️ Tem certeza que deseja excluir a turma **{turma}**?")
-                st.warning("Todos os alunos desta turma serão removidos permanentemente!")
-
-                col1, col2 = st.columns(2)
-                with col1:
-                    if st.button("✅ Confirmar Exclusão", type="primary"):
-                        sucesso = excluir_alunos_por_turma(turma)
-                        if sucesso:
-                            excluir_config_turma(turma)
-                            st.success(f"✅ Turma {turma} excluída com sucesso!")
-                            st.session_state.turma_para_deletar = None
-                            carregar_alunos.clear()
-                            st.rerun()
-                with col2:
-                    if st.button("❌ Cancelar", key="cancelar_exclusao_turma"):
-                        st.session_state.turma_para_deletar = None
-                        st.rerun()
-
-    # ======================================================
-
-    with aba_resumo:
-        st.subheader("📊 Resumo por turno e etapa")
-
-        def _inferir_turno_turma(turma):
-            texto = str(turma or "").strip().upper()
-            if not texto:
-                return "Não informado"
-            if "TURNO 2" in texto or "T2" in texto:
-                return "Turno 2"
-            if "TURNO 1" in texto or "T1" in texto:
-                return "Turno 1"
-            if texto.startswith(("6", "7", "8", "9")) or any(x in texto for x in ["6º", "7º", "8º", "9º", "6°", "7°", "8°", "9°"]):
-                return "Turno 1"
-            if texto.startswith(("1", "2", "3")) or any(x in texto for x in ["1º", "2º", "3º", "1°", "2°", "3°", "SÉRIE", "SERIE"]):
-                return "Turno 2"
-            return "Não informado"
-
-        def _inferir_etapa_turma(turma):
-            texto = str(turma or "").strip().upper()
-            if not texto:
-                return "Não informado"
-            if texto.startswith(("6", "7", "8", "9")) or any(x in texto for x in ["6º", "7º", "8º", "9º", "6°", "7°", "8°", "9°"]):
-                return "Ensino Fundamental - Anos Finais"
-            if texto.startswith(("1", "2", "3")) or any(x in texto for x in ["1º", "2º", "3º", "1°", "2°", "3°", "SÉRIE", "SERIE"]):
-                return "Ensino Médio"
-            return "Não informado"
-
-        if df_alunos.empty:
-            st.info("Nenhum aluno cadastrado para resumir.")
-        else:
-            base_resumo = df_alunos.copy()
-            if "situacao" in base_resumo.columns:
-                base_resumo["situacao_norm"] = base_resumo["situacao"].astype(str).apply(normalizar_texto)
-                base_resumo = base_resumo[base_resumo["situacao_norm"].isin(["ATIVO", "ATIVA", ""]) | base_resumo["situacao_norm"].isna()]
-            if "turno" not in base_resumo.columns or base_resumo.get("turno", pd.Series(dtype=str)).astype(str).str.strip().eq("").all():
-                base_resumo["turno"] = base_resumo.get("turma", pd.Series(dtype=str)).astype(str).apply(_inferir_turno_turma) if "turma" in base_resumo.columns else "Não informado"
-            if "etapa" not in base_resumo.columns or base_resumo.get("etapa", pd.Series(dtype=str)).astype(str).str.strip().eq("").all():
-                base_resumo["etapa"] = base_resumo.get("turma", pd.Series(dtype=str)).astype(str).apply(_inferir_etapa_turma) if "turma" in base_resumo.columns else "Não informado"
-            c1, c2, c3 = st.columns(3)
-            c1.metric("Alunos ativos", len(base_resumo))
-            c2.metric("Turmas", base_resumo["turma"].nunique() if "turma" in base_resumo.columns else 0)
-            c3.metric("Etapas", base_resumo["etapa"].nunique() if "etapa" in base_resumo.columns else 0)
-            if "turma" in base_resumo.columns:
-                resumo_turno = base_resumo.groupby(["turno", "etapa", "turma"], dropna=False).size().reset_index(name="Alunos ativos")
-                st.dataframe(resumo_turno.sort_values(["turno", "etapa", "turma"]), use_container_width=True, hide_index=True)
-
 # PÁGINA 📄 COMUNICADO AOS PAIS (COMPLETA)
 # ======================================================
 
@@ -23933,9 +17216,6 @@ elif menu == "🫂 Tutoria":
 # ======================================================
 # PÁGINA 🏫 MAPA DA SALA (COMPLETA)
 # ======================================================
-
-elif menu == "🧾 Lista Provisória de Tutoria":
-    _render_pagina_lista_provisoria_tutoria()
 
 elif menu == "🗺️ Mapão":
     _render_pagina_mapao()
