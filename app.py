@@ -157,7 +157,7 @@ st.set_page_config(
     page_title="Sistema Conviva 179 - ELIANE APARECIDA DANTAS DA SILVA PROFESSORA - PEI",
     layout="wide",
     page_icon="🏫",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 from src.access_control import can_delete, require_access
@@ -2047,6 +2047,95 @@ section[data-testid="stSidebar"][aria-expanded="false"] + div .main .block-conta
     margin-top: 0.35rem !important;
     font-size: 0.72rem !important;
     font-weight: 750 !important;
+}
+
+/* ======================================================
+   CELULAR / PWA — ajustes responsivos (só telas <= 768px)
+   Bloco final: prevalece sobre regras anteriores.
+   ====================================================== */
+@media (max-width: 768px) {
+    /* Área principal: menos margem, mais espaço útil */
+    .main .block-container {
+        padding: 3.2rem 0.75rem 1.5rem 0.75rem !important;
+        max-width: 100% !important;
+    }
+    /* Menu lateral: largura confortável sem cobrir tudo */
+    section[data-testid="stSidebar"] {
+        min-width: min(85vw, 320px) !important;
+        max-width: min(85vw, 320px) !important;
+    }
+    /* Alvos de toque: mínimo 44px (menu e ações) */
+    section[data-testid="stSidebar"] div[data-testid="stButton"] > button,
+    .stButton > button,
+    .stDownloadButton > button,
+    div[data-testid="stFormSubmitButton"] > button {
+        min-height: 44px !important;
+        padding-top: 0.55rem !important;
+        padding-bottom: 0.55rem !important;
+        font-size: 0.95rem !important;
+    }
+    /* Colunas empilham em vez de espremer */
+    div[data-testid="stHorizontalBlock"] {
+        flex-direction: column !important;
+        gap: 0.6rem !important;
+    }
+    div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+        width: 100% !important;
+        flex: 1 1 100% !important;
+        min-width: 100% !important;
+    }
+    /* Tabelas/dataframes: rolagem horizontal */
+    div[data-testid="stDataFrame"],
+    div[data-testid="stTable"] {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100% !important;
+    }
+    div[data-testid="stDataFrame"] table,
+    div[data-testid="stTable"] table {
+        font-size: 0.8rem !important;
+    }
+    /* Tipografia compacta */
+    h1 { font-size: 1.45rem !important; line-height: 1.2 !important; }
+    h2 { font-size: 1.2rem !important; }
+    h3 { font-size: 1.05rem !important; }
+    /* Inputs com 16px evitam zoom automático no iPhone */
+    input, textarea, select,
+    div[data-baseweb="select"] input,
+    div[data-baseweb="input"] input {
+        font-size: 16px !important;
+    }
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] {
+        min-height: 44px !important;
+    }
+    /* Abas roláveis e tocáveis */
+    .stTabs [data-baseweb="tab-list"] {
+        overflow-x: auto !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    .stTabs [data-baseweb="tab"] {
+        min-height: 44px !important;
+        white-space: nowrap !important;
+    }
+    /* Cabeçalho global compacto */
+    .sed-header-top { padding: 0.6rem 0.75rem !important; gap: 0.5rem !important; }
+    .sed-logo-mark { width: 34px !important; height: 34px !important; }
+    .main-header { padding: 1rem 0.75rem !important; }
+    .school-name { font-size: 1.3rem !important; }
+    /* Cards de métrica menores */
+    .metric-card { padding: 0.85rem 0.6rem !important; }
+    .metric-value { font-size: 1.6rem !important; }
+    .conviva-solid-stat-card { min-height: 0 !important; padding: 0.85rem 0.8rem !important; }
+    .conviva-solid-stat-value { font-size: 1.7rem !important; }
+    /* Imagens e gráficos nunca estouram a tela */
+    img, canvas, svg { max-width: 100% !important; height: auto; }
+    /* Expanders tocáveis */
+    div[data-testid="stExpander"] summary {
+        min-height: 44px !important;
+        align-items: center !important;
+    }
 }
 </style>
 """, unsafe_allow_html=True)
